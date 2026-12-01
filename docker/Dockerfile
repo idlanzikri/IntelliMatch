@@ -1,5 +1,5 @@
 FROM php:8.4-cli-bookworm
-RUN apt-get update && apt-get install -y git unzip libpq-dev libzip-dev libicu-dev libonig-dev libsqlite3-dev && docker-php-ext-install pdo_pgsql pdo_sqlite zip intl mbstring bcmath pcntl && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y git unzip libzip-dev libicu-dev libonig-dev libsqlite3-dev && docker-php-ext-install pdo_sqlite zip intl mbstring bcmath pcntl && rm -rf /var/lib/apt/lists/*
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 COPY --from=node:22-bookworm-slim /usr/local/bin/node /usr/local/bin/node
 COPY --from=node:22-bookworm-slim /usr/local/lib/node_modules /usr/local/lib/node_modules

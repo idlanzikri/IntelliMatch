@@ -55,6 +55,7 @@ onBeforeUnmount(() => document.removeEventListener("keydown", escape));
                 <a href="/#how-it-works" class="hover:text-teal-600"
                     >How it works</a
                 >
+
                 <div class="relative">
                     <button
                         ref="studentButton"
@@ -123,6 +124,15 @@ onBeforeUnmount(() => document.removeEventListener("keydown", escape));
                         >
                     </div>
                 </div>
+
+                <a
+                    href="/dashboards/johor_tvet_geospatial_intelligence_dashboard.html"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="hover:text-teal-600"
+                >
+                    Dashboard
+                </a>
             </div>
             <div class="flex items-center gap-5">
                 <Link href="/login" class="text-sm font-semibold">Log in</Link

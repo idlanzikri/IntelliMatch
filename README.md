@@ -1,5 +1,25 @@
 # IntelliMatch
 
+## Local presentation (SQLite)
+
+The default database is `database/database.sqlite`. No database server or Docker is required. Select **PHP 8.4.1 or newer** in Laragon with `pdo_sqlite` enabled (the installed Composer dependencies require this version). Install Node.js for the initial frontend build.
+
+First-time setup imports `database/data/tvet-directory.json`, seeds the demo accounts and builds the frontend, then starts the presentation:
+
+```powershell
+.\presentation.ps1 -Setup
+```
+
+For subsequent presentations:
+
+```powershell
+.\presentation.ps1
+```
+
+Open http://127.0.0.1:8000. Stop with Ctrl+C. Setup uses `migrate --seed`, not `migrate:fresh`; it can be rerun, but resets demo account passwords to the configured seed values. `geocoding-addresses.json` is a separate address lookup dataset. Optional approximate map pins can be generated with `php artisan tvet:seed-demo-locations`.
+
+SQLite uses foreign keys, a 5-second busy timeout and WAL mode. Its database and companion files are excluded from Git. Back up the database after stopping the app. During this local presentation, email uses the log mailer. Commands below written as `docker compose exec app php artisan ...` can instead be run directly as `php artisan ...`.
+
 ## TVET directory and maps
 
 - Training and opportunity maps are always visible below their filters. Student opportunity cards reuse `ApplicantMatch` (70% required-skill coverage, 30% qualification level) and explain missing information and skill gaps. A saved student career profile is required for a percentage.
@@ -14,9 +34,9 @@
 - MapLibre GL JS 6.16 is loaded on the client with a separately bundled Vite worker. Maps require WebGL2; a list and coordinate inputs remain available if it cannot initialise. Maps default to attributed OpenStreetMap raster tiles. Set `VITE_MAP_STYLE_URL` to your GIS provider's MapLibre style URL and rebuild to use your company's basemap. Follow the tile provider's usage terms for deployment.
 - Campus coordinates are initially pending: the public snapshot provides addresses, not verified geolocation. Admin confirmation is required before a campus appears on the map. Matching courses to skill gaps and distance-based career ranking are future work.
 
-Vue 3 + TypeScript + Inertia + Laravel, with PostgreSQL and Docker.
+Vue 3 + TypeScript + Inertia + Laravel, with SQLite.
 
-## First run (PowerShell)
+## Optional Docker setup (PowerShell)
 
 Start Docker Desktop with Linux containers, then run from this folder:
 
@@ -24,16 +44,17 @@ Start Docker Desktop with Linux containers, then run from this folder:
 docker compose build app
 docker compose run --rm app composer install
 docker compose run --rm app php artisan key:generate
-docker compose up -d db
-docker compose run --rm app php artisan migrate
+docker compose run --rm app php -r "file_exists('database/database.sqlite') || touch('database/database.sqlite');"
+docker compose run --rm app php artisan migrate --seed
+docker compose run --rm app php artisan tvet:import
 docker compose run --rm --no-deps node npm install
 docker compose run --rm --no-deps node npm run build
 docker compose up -d app
 docker compose --profile worker up -d worker
 ```
 
-Open http://localhost:8000. Register your own account; no default credentials are created.
-If `.env` is missing, copy `.env.example` to `.env` before setup and change the database password.
+Open http://localhost:8000. The seed accounts are listed under Account seeders below.
+If `.env` is missing, copy `.env.example` to `.env` before setup.
 
 ## Development
 
@@ -54,7 +75,7 @@ docker compose run --rm --no-deps node npm run types:check
 docker compose down
 ```
 
-Database data persists in a Docker volume. The database is not exposed on a host port.
+The SQLite database persists in the mounted project folder. The previous PostgreSQL volume is not used or deleted.
 The worker is optional and should be started after migrations are complete.
 
 ## Planned feature areas

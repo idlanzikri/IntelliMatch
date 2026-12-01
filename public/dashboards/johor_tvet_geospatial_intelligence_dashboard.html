@@ -1,0 +1,1861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Johor TVET Geospatial Intelligence Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg-base: #060f1c;
+    --bg-panel: #0e1b2a;
+    --bg-card: #132437;
+    --bg-card-hover: #182e46;
+    --bg-active: #153b4f;
+    --border-subtle: #23384d;
+    --border-accent: #3d6482;
+    --cyan: #38c9e0;
+    --cyan-bright: #8de7f2;
+    --coral: #ff6e59;
+    --amber: #ffc857;
+    --violet: #a98bff;
+    --emerald: #34d399;
+    --text-main: #e2e8f0;
+    --text-muted: #8ba2b9;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg-base);
+    color: var(--text-main);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  /* Custom Scrollbars */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: #0a1522; border-radius: 6px; }
+  ::-webkit-scrollbar-thumb { background: #274059; border-radius: 6px; }
+  ::-webkit-scrollbar-thumb:hover { background: #3b6082; }
+
+  /* Header & KPIs */
+  header {
+    padding: 18px 20px;
+    background: radial-gradient(circle at 12% 20%, #15344f 0%, #0b1828 55%, #07111e 100%);
+    border-bottom: 1px solid #2e4b66;
+  }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .eyebrow {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    color: #70c9db;
+    font-weight: 800;
+    text-transform: uppercase;
+  }
+  .muted { color: var(--text-muted); }
+  .title {
+    font-size: 24px;
+    font-weight: 900;
+    margin: 4px 0;
+    letter-spacing: -0.3px;
+    color: #f8fafc;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .metric {
+    background: rgba(16, 30, 45, 0.9);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 12px 14px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .metric:hover { border-color: var(--border-accent); }
+  .metric::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--cyan), transparent);
+    opacity: 0.6;
+  }
+  .value {
+    font-size: 26px;
+    font-weight: 800;
+    margin: 4px 0;
+    color: #ffffff;
+    font-variant-numeric: tabular-nums;
+  }
+  .sub-badge {
+    display: inline-block;
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(56, 201, 224, 0.14);
+    color: var(--cyan-bright);
+    font-weight: 600;
+  }
+
+  /* Unified Query & Filter Control Bar */
+  .query-bar {
+    background: #0b1827;
+    border-bottom: 1px solid #284158;
+    padding: 14px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 900;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  }
+  .query-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.35fr 1.25fr auto;
+    gap: 10px;
+    align-items: end;
+  }
+  .q-group label {
+    display: block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    color: #8de7f2;
+    margin-bottom: 5px;
+    text-transform: uppercase;
+  }
+  .q-control, .q-search {
+    width: 100%;
+    background: #122336;
+    color: #f1f5f9;
+    border: 1px solid #33506b;
+    border-radius: 7px;
+    padding: 8px 10px;
+    font-size: 12px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .q-control:focus, .q-search:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 2px rgba(56, 201, 224, 0.2);
+  }
+  .inst-combo {
+    display: flex;
+    gap: 6px;
+  }
+  .inst-combo .q-search { flex: 0.85; }
+  .inst-combo .q-control { flex: 1.15; }
+
+  .chip-strip {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(40, 65, 88, 0.6);
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #153449;
+    border: 1px solid #3888a3;
+    color: #dff7ff;
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .chip.neutral {
+    background: #132334;
+    border-color: #2b435b;
+    color: var(--text-muted);
+  }
+  .chip button {
+    background: none;
+    border: none;
+    color: #8de7f2;
+    cursor: pointer;
+    font-weight: 900;
+    font-size: 12px;
+    padding: 0 2px;
+    line-height: 1;
+  }
+  .chip button:hover { color: #ff8e7d; }
+
+  /* Main 3-Column Command Layout */
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(270px, 0.92fr) minmax(0, 1.95fr) minmax(290px, 1.03fr);
+    gap: 14px;
+    padding: 14px 20px;
+  }
+  .panel, .node {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 14px;
+  }
+  .panel h3, main h3 {
+    margin: 4px 0 10px 0;
+    font-size: 16px;
+    font-weight: 800;
+    color: #f8fafc;
+  }
+  .panel h4 {
+    margin: 14px 0 8px 0;
+    font-size: 13px;
+    font-weight: 700;
+    color: #cbd5e1;
+  }
+  .metricgrid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin: 10px 0;
+  }
+
+  /* Interactive Cards & Buttons */
+  .field, .dist-card, .inst-card {
+    width: 100%;
+    text-align: left;
+    padding: 9px 10px;
+    background: var(--bg-card);
+    color: var(--text-main);
+    border: 1px solid rgba(51, 80, 107, 0.45);
+    border-radius: 7px;
+    margin: 5px 0;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    display: block;
+    font-family: inherit;
+  }
+  .field:hover, .dist-card:hover, .inst-card:hover {
+    background: var(--bg-card-hover);
+    border-color: #4b779c;
+  }
+  .field.active, .dist-card.active, .inst-card.active {
+    border-color: var(--cyan);
+    background: var(--bg-active);
+    box-shadow: 0 0 0 1px rgba(56, 201, 224, 0.35);
+  }
+  .track {
+    height: 5px;
+    background: #223649;
+    border-radius: 8px;
+    margin-top: 6px;
+    overflow: hidden;
+  }
+  .fill {
+    height: 100%;
+    background: var(--cyan);
+    border-radius: 8px;
+    transition: width 0.35s ease;
+  }
+  .btn {
+    background: #162a3d;
+    border: 1px solid #34516a;
+    color: #dff7ff;
+    border-radius: 6px;
+    padding: 7px 11px;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 600;
+    font-family: inherit;
+    transition: all 0.15s ease;
+  }
+  .btn:hover { background: #1e3952; border-color: #4f7b9e; }
+  .btn.active {
+    background: #16485e;
+    border-color: var(--cyan);
+    color: #ffffff;
+  }
+  .btn-reset-all {
+    background: linear-gradient(135deg, #27374d, #1b2c40);
+    border: 1px solid #4c6f8f;
+    color: #8de7f2;
+    padding: 8px 14px;
+    font-weight: 700;
+  }
+  .btn-reset-all:hover {
+    background: #23425c;
+    border-color: var(--cyan);
+  }
+
+  /* Map & GIS Controls */
+  .mapwrap {
+    height: 520px;
+    position: relative;
+    background: #0d1d2c;
+    border: 1px solid #2b455e;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  #map { height: 100%; width: 100%; }
+  .legend {
+    position: absolute;
+    z-index: 500;
+    bottom: 12px;
+    left: 10px;
+    background: rgba(7, 23, 38, 0.92);
+    border: 1px solid #456177;
+    border-radius: 7px;
+    padding: 9px 11px;
+    font-size: 11px;
+    line-height: 1.85;
+    backdrop-filter: blur(4px);
+  }
+  .dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    margin-right: 6px;
+  }
+
+  /* Scroll Areas & Badges */
+  .scroll { max-height: 310px; overflow-y: auto; padding-right: 3px; }
+  .scroll-sm { max-height: 230px; overflow-y: auto; padding-right: 3px; }
+  .row {
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border-subtle);
+    font-size: 11.5px;
+  }
+  .row:last-child { border-bottom: none; }
+
+  .pill {
+    font-size: 10px;
+    padding: 2px 7px;
+    background: #21374b;
+    border-radius: 4px;
+    font-weight: 700;
+    display: inline-block;
+  }
+  .badge-match {
+    background: rgba(52, 211, 153, 0.16);
+    color: #6ee7b7;
+    border: 1px solid rgba(52, 211, 153, 0.4);
+  }
+  .badge-gap {
+    background: rgba(255, 110, 89, 0.16);
+    color: #ff9c8e;
+    border: 1px solid rgba(255, 110, 89, 0.4);
+  }
+  .badge-hub {
+    background: rgba(56, 201, 224, 0.16);
+    color: #8de7f2;
+    border: 1px solid rgba(56, 201, 224, 0.4);
+  }
+  .badge-mod {
+    background: rgba(255, 200, 87, 0.16);
+    color: #ffd984;
+    border: 1px solid rgba(255, 200, 87, 0.4);
+  }
+
+  /* Alignment Summary Box */
+  .align-box {
+    background: linear-gradient(145deg, #12263a, #0e1d2d);
+    border: 1px solid #2e4e6b;
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 10px;
+  }
+  .align-score-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .align-kpis {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-top: 8px;
+    text-align: center;
+  }
+  .align-kpi-item {
+    background: rgba(9, 20, 32, 0.65);
+    border: 1px solid #22384e;
+    border-radius: 6px;
+    padding: 6px 4px;
+  }
+
+  /* Telemetry & Inspector */
+  .telemetry {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .clock {
+    font-size: 19px;
+    color: var(--cyan-bright);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  footer {
+    padding: 16px 20px;
+    background: #081523;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+  }
+  .leaflet-popup-content-wrapper, .leaflet-popup-tip {
+    background: #0f2337;
+    color: #e5f5ff;
+    border: 1px solid #355875;
+  }
+  .leaflet-control-attribution { font-size: 9px; }
+
+  @media (max-width: 1180px) {
+    .query-grid { grid-template-columns: 1fr 1fr; }
+    .layout { grid-template-columns: 1fr 1fr; }
+    .layout > aside:last-child { grid-column: 1 / -1; }
+  }
+  @media (max-width: 820px) {
+    .query-grid { grid-template-columns: 1fr; }
+    .inst-combo { flex-direction: column; }
+    .layout { grid-template-columns: 1fr; padding: 10px; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .mapwrap { height: 400px; }
+    .telemetry { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 480px) {
+    .title { font-size: 19px; }
+    .stats { grid-template-columns: 1fr; }
+    .mapwrap { height: 350px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div>
+      <div class="eyebrow">JOHOR STATE · GEOSPATIAL INTELLIGENCE & SKILLS ANALYTICS SYSTEM</div>
+      <div class="title">DASHBOARD TVET INSTITUTION</div>
+      <div class="muted">Multi-Dimensional TVET Supply · District Industry Demand · Spatial Alignment Analytics</div>
+    </div>
+    <div style="text-align:right">
+      <span class="sub-badge" id="scopeBadge">SCOPE: JOHOR STATEWIDE (11 HUBS / 10 DISTRICTS)</span>
+      <div class="muted" style="font-size:11px;margin-top:5px">DATA PERIOD: 2015–2024 · REAL-TIME QUERY ENGINE</div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="metric">
+      <div class="eyebrow" id="kpiInstLabel">TVET INSTITUTIONS</div>
+      <div class="value" id="kpiInstVal">17</div>
+      <div class="muted" id="kpiInstSub">Johor institutions active</div>
+    </div>
+    <div class="metric">
+      <div class="eyebrow" id="kpiGradLabel">GRADUATE OUTPUT</div>
+      <div class="value" id="kpiGradVal">31,814</div>
+      <div class="muted" id="kpiGradSub">2015–2024 · Filtered supply</div>
+    </div>
+    <div class="metric">
+      <div class="eyebrow" id="kpiDemandLabel">INDUSTRY DEMAND RECORDS</div>
+      <div class="value" id="kpiDemandVal">44</div>
+      <div class="muted" id="kpiDemandSub">Across 11 Johor hubs</div>
+    </div>
+    <div class="metric">
+      <div class="eyebrow" id="kpiSectorLabel">MATCHED INDUSTRY SECTORS</div>
+      <div class="value" id="kpiSectorVal">13</div>
+      <div class="muted" id="kpiSectorSub">Active demand classifications</div>
+    </div>
+  </div>
+</header>
+
+<!-- Unified Query & Filter Control Bar -->
+<section class="query-bar" aria-label="Multi-Dimensional Query Controls">
+  <div class="query-grid">
+    <div class="q-group">
+      <label for="districtSelect">1. District / Economic Hub Query</label>
+      <select id="districtSelect" class="q-control">
+        <option value="">All Johor Districts (11 Hubs)</option>
+      </select>
+    </div>
+
+    <div class="q-group">
+      <label for="instSearch">2. TVET Institution Search & Selector</label>
+      <div class="inst-combo">
+        <input type="text" id="instSearch" class="q-search" placeholder="Search institution name...">
+        <select id="instSelect" class="q-control">
+          <option value="">All TVET Institutions (17)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="q-group">
+      <label for="fieldSelect">3. Field of Study Filter</label>
+      <select id="fieldSelect" class="q-control">
+        <option value="">All Fields of Study (9)</option>
+      </select>
+    </div>
+
+    <div>
+      <button class="btn btn-reset-all" id="resetAllBtn" title="Clear all active district, institution, and field queries">↺ RESET ALL QUERIES</button>
+    </div>
+  </div>
+
+  <div class="chip-strip">
+    <div class="chips" id="activeChips"></div>
+    <div class="muted" style="font-size:11px" id="querySummaryText">Showing complete statewide Johor TVET supply & industry demand dataset.</div>
+  </div>
+</section>
+
+<div class="layout">
+  <!-- LEFT COLUMN: 01 TVET SUPPLY & INSTITUTION DIRECTORY -->
+  <aside class="panel">
+    <div class="eyebrow">01 / TVET SUPPLY ANALYTICS</div>
+    <h3>Field of Study Distribution</h3>
+    <div class="metricgrid">
+      <div class="node">
+        <div class="muted" style="font-size:10px">FILTERED GRADUATES</div>
+        <b id="supplyGradMetric" style="font-size:16px;color:#8de7f2">31,814</b>
+      </div>
+      <div class="node">
+        <div class="muted" style="font-size:10px">EST. / STATE INTAKE</div>
+        <b id="supplyIntakeMetric" style="font-size:16px">41,953</b>
+      </div>
+    </div>
+    <div class="muted" style="font-size:11px" id="fieldSubtitle">Click any field to filter institutions, map markers, and sector alignment.</div>
+    <div id="fields" class="scroll-sm" style="margin-top:8px"></div>
+
+    <h4>Distribution Visualization</h4>
+    <div style="display:flex;gap:6px;align-items:center;justify-content:space-between">
+      <div>
+        <button class="btn active" id="donut">DONUT</button>
+        <button class="btn" id="bar">BAR CHART</button>
+      </div>
+      <span class="muted" style="font-size:10px" id="chartScopeNote">Statewide output</span>
+    </div>
+    <div style="height:210px;margin-top:8px"><canvas id="chart"></canvas></div>
+
+    <hr style="border:none;border-top:1px solid var(--border-subtle);margin:14px 0">
+
+    <div class="eyebrow">01B / INSTITUTION DIRECTORY</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:4px 0 8px 0">
+      <h3 style="margin:0">Filtered TVET Institutions</h3>
+      <span class="pill badge-hub" id="instCountBadge">17 Institutions</span>
+    </div>
+    <div id="instDirectory" class="scroll-sm"></div>
+  </aside>
+
+  <!-- CENTER COLUMN: 02 SPATIAL INTELLIGENCE GIS MAP -->
+  <main>
+    <div class="eyebrow">02 / SPATIAL INTELLIGENCE</div>
+    <h3>Johor Satellite GIS Command Map</h3>
+    <div style="display:flex;gap:6px;margin-bottom:9px;flex-wrap:wrap">
+      <button class="btn active" id="insttoggle">TVET NODES</button>
+      <button class="btn active" id="demandtoggle">INDUSTRY DEMAND</button>
+      <button class="btn active" id="boundarytoggle">DISTRICT BOUNDARIES</button>
+      <button class="btn" id="inspect">INSPECT</button>
+      <button class="btn" id="fit">FIT JOHOR</button>
+      <button class="btn" id="sat">SATELLITE</button>
+      <button class="btn" id="street">STREET</button>
+    </div>
+
+    <div class="mapwrap">
+      <div id="map"></div>
+      <div class="legend">
+        <div><span class="dot" style="background:#38c9e0"></span>TVET Institution (Filtered)</div>
+        <div><span class="dot" style="background:#566a7e"></span>TVET Institution (Dimmed)</div>
+        <div><span class="dot" style="background:#ff654e"></span>High Demand District Hub</div>
+        <div><span class="dot" style="background:#ffc75b"></span>Medium Demand Hub</div>
+        <div><span class="dot" style="background:#a98bff"></span>Low-Medium Demand Hub</div>
+      </div>
+    </div>
+
+    <div class="telemetry">
+      <div class="node"><div class="muted" style="font-size:10px">LATITUDE</div><b id="lat">1.49270°</b></div>
+      <div class="node"><div class="muted" style="font-size:10px">LONGITUDE</div><b id="lon">103.74140°</b></div>
+      <div class="node"><div class="muted" style="font-size:10px">SELECTED ENTITY</div><b id="selected" style="font-size:12px">Johor overview</b></div>
+      <div class="node"><div class="muted" style="font-size:10px">OUTPUT / RECORDS</div><b id="output">31,814</b></div>
+    </div>
+
+    <div class="node" style="margin-top:9px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div class="eyebrow">SPATIAL NODE & DISTRICT INSPECTOR</div>
+        <span class="muted" style="font-size:10px" id="inspectorDistrictTag">Statewide View</span>
+      </div>
+      <div id="detail" style="margin-top:6px;font-size:12px;color:#cbd5e1">
+        Select a District, TVET Institution, Field of Study, or click any map polygon/marker to inspect spatial intelligence.
+      </div>
+    </div>
+  </main>
+
+  <!-- RIGHT COLUMN: 03 INDUSTRY DEMAND & 04 DISTRICT SKILL ALIGNMENT -->
+  <aside class="panel">
+    <div class="eyebrow">03 / INDUSTRY INTELLIGENCE</div>
+    <h3>Industry Demand by District</h3>
+    <div class="metricgrid">
+      <div class="node">
+        <div class="muted" style="font-size:10px">HIGH DEMAND</div>
+        <div class="value" id="highDemandCount" style="color:#ff927c;font-size:22px">35</div>
+      </div>
+      <div class="node">
+        <div class="muted" style="font-size:10px">MEDIUM / LOW</div>
+        <div class="value" id="medLowDemandCount" style="color:#ffd17b;font-size:22px">9</div>
+      </div>
+    </div>
+    <div class="muted" style="font-size:11px;margin-bottom:6px">Click a district card to query local TVET supply & skill alignment.</div>
+    <div id="districts" class="scroll-sm"></div>
+
+    <hr style="border:none;border-top:1px solid var(--border-subtle);margin:14px 0">
+
+    <div class="eyebrow">04 / SUPPLY–DEMAND MATCHING ENGINE</div>
+    <h3 id="alignmentHeading">Potential Skills Alignment</h3>
+    <div id="alignmentSummary" class="align-box"></div>
+    <div id="matches" class="scroll"></div>
+
+    <hr style="border:none;border-top:1px solid var(--border-subtle);margin:14px 0">
+
+    <div class="eyebrow" id="sectorHeading">INDUSTRY SECTOR PROFILE</div>
+    <div id="sectors" class="scroll-sm" style="margin-top:6px"></div>
+  </aside>
+</div>
+
+<footer>
+  <div>
+    <div class="eyebrow">SYSTEM CLOCK / MALAYSIA TIME</div>
+    <div id="date" class="muted"></div>
+    <div id="time" class="clock"></div>
+  </div>
+  <div class="muted" style="font-size:11px;max-width:650px">
+    Sources: Johor TVET Graduate Supply (2015–2024), District Industry Demand Intelligence (44 records across 11 hubs / 10 administrative districts), and MPBP Johor District Boundary ArcGIS Feature Service. Field breakdowns per institution represent proportional supply attribution across offered clusters.
+  </div>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+// ============================================================================
+// 1. CORE DATASET (EXACT VALUES + DISTRICT & SECTOR ATTRIBUTION)
+// ============================================================================
+const fields = [
+  ['Engineering, Manufacturing & Construction', 15449, 21435],
+  ['Arts & Humanities', 4424, 4993],
+  ['Services', 4266, 4898],
+  ['Science, Mathematics & Computer', 3122, 4216],
+  ['Social Science, Business & Law', 2961, 4085],
+  ['Business, Administration & Law', 676, 959],
+  ['Information & Communication Technologies', 673, 873],
+  ['Natural Sciences, Mathematics & Statistics', 122, 289],
+  ['General Programmes', 121, 205]
+];
+
+// Statewide field weights used to derive realistic institution-level field output
+const stateFieldMap = Object.fromEntries(fields.map(f => [f[0], { grad: f[1], intake: f[2], ratio: f[2] / f[1] }]));
+
+// 17 Johor TVET Institutions mapped accurately to their Johor District / Economic Hub
+// Format: [name, totalGraduates, lat, lon, offeredFieldsArray, districtHub, adminDistrictNote]
+const inst = [
+  ['Kolej Komuniti Bandar Penawar', 899, 1.562939, 104.219092, ['Business, Administration & Law', 'Engineering, Manufacturing & Construction', 'Science, Mathematics & Computer', 'Social Science, Business & Law'], 'Kota Tinggi', 'Kota Tinggi District'],
+  ['Kolej Komuniti Bandar Tenggara', 258, 1.843842, 103.621328, ['Services'], 'Kulai', 'Kulai District'],
+  ['Kolej Komuniti Batu Pahat', 522, 1.804011, 102.964728, ['Engineering, Manufacturing & Construction'], 'Batu Pahat', 'Batu Pahat District'],
+  ['Kolej Komuniti Cawangan Gelang Patah', 80, 1.482169, 103.594444, ['Information & Communication Technologies', 'Science, Mathematics & Computer'], 'Iskandar Puteri', 'Johor Bahru Admin District (Iskandar Puteri Hub)'],
+  ['Kolej Komuniti Kluang', 503, 2.009222, 103.310186, ['Engineering, Manufacturing & Construction', 'Services'], 'Kluang', 'Kluang District'],
+  ['Kolej Komuniti Kota Tinggi', 220, 1.731375, 103.901111, ['Services'], 'Kota Tinggi', 'Kota Tinggi District'],
+  ['Kolej Komuniti Ledang', 1428, 2.285922, 102.559342, ['Business, Administration & Law', 'Engineering, Manufacturing & Construction', 'General Programmes', 'Services', 'Social Science, Business & Law'], 'Muar', 'Tangkak / Ledang Hub (Muar Corridor)'],
+  ['Kolej Komuniti Muar', 279, 2.068536, 102.557578, ['Services'], 'Muar', 'Muar District'],
+  ['Kolej Komuniti Pagoh', 293, 2.132753, 102.716836, ['Arts & Humanities', 'Engineering, Manufacturing & Construction'], 'Muar', 'Muar District (Pagoh EduHub)'],
+  ['Kolej Komuniti Pasir Gudang', 1547, 1.4952, 103.912533, ['Arts & Humanities', 'Business, Administration & Law', 'Engineering, Manufacturing & Construction', 'Information & Communication Technologies', 'Science, Mathematics & Computer', 'Services', 'Social Science, Business & Law'], 'Pasir Gudang', 'Johor Bahru Admin District (Pasir Gudang Hub)'],
+  ['Kolej Komuniti Segamat 2', 1347, 2.562906, 102.712136, ['Engineering, Manufacturing & Construction', 'Information & Communication Technologies', 'Science, Mathematics & Computer'], 'Segamat', 'Segamat District'],
+  ['Kolej Komuniti Segamat', 1387, 2.494053, 102.866436, ['Arts & Humanities', 'Engineering, Manufacturing & Construction', 'Information & Communication Technologies', 'Science, Mathematics & Computer', 'Services'], 'Segamat', 'Segamat District'],
+  ['Kolej Komuniti Tanjung Piai', 229, 1.478344, 103.387944, ['Information & Communication Technologies', 'Science, Mathematics & Computer'], 'Pontian', 'Pontian District'],
+  ['Politeknik Ibrahim Sultan', 13488, 1.509422, 103.920089, ['Arts & Humanities', 'Engineering, Manufacturing & Construction', 'Services'], 'Pasir Gudang', 'Johor Bahru Admin District (Pasir Gudang Hub)'],
+  ['Politeknik Mersing Johor', 4534, 2.415833, 103.827528, ['Business, Administration & Law', 'Engineering, Manufacturing & Construction', 'Information & Communication Technologies', 'Science, Mathematics & Computer', 'Social Science, Business & Law'], 'Mersing', 'Mersing District'],
+  ['Politeknik Metro Johor Bahru', 1777, 1.504783, 103.759728, ['Business, Administration & Law', 'Social Science, Business & Law'], 'Johor Bahru', 'Johor Bahru District'],
+  ['Politeknik Tun Syed Nasir Syed Ismail', 3023, 2.153919, 102.734875, ['Engineering, Manufacturing & Construction', 'General Programmes', 'Natural Sciences, Mathematics & Statistics', 'Science, Mathematics & Computer'], 'Muar', 'Muar District (Pagoh EduHub)']
+];
+
+// Compute normalized field-level graduate & intake attribution for each institution
+const instEnriched = inst.map(d => {
+  const [name, totalGrad, lat, lon, offered, district, note] = d;
+  const weightSum = offered.reduce((acc, f) => acc + (stateFieldMap[f]?.grad || 100), 0);
+  const fieldBreakdown = {};
+  let allocated = 0;
+  offered.forEach((f, idx) => {
+    const share = (stateFieldMap[f]?.grad || 100) / weightSum;
+    const estGrad = idx === offered.length - 1
+      ? Math.max(1, totalGrad - allocated)
+      : Math.round(totalGrad * share);
+    allocated += estGrad;
+    fieldBreakdown[f] = {
+      grad: estGrad,
+      intake: Math.round(estGrad * (stateFieldMap[f]?.ratio || 1.32))
+    };
+  });
+  return { name, totalGrad, lat, lon, offered, district, note, fieldBreakdown };
+});
+
+// 11 District Hubs (Total = 44 records: 35 High, 6 Medium, 3 Low-Medium -> 9 Med/Low)
+const districts = [
+  ['Johor Bahru', 10, 9, 1, 0, 1.4927, 103.7414],
+  ['Iskandar Puteri', 9, 6, 2, 1, 1.4200, 103.6480],
+  ['Pasir Gudang', 8, 7, 1, 0, 1.4720, 103.8940],
+  ['Kota Tinggi', 5, 5, 0, 0, 1.7380, 103.8990],
+  ['Kulai', 3, 2, 1, 0, 1.6560, 103.6030],
+  ['Kluang', 2, 2, 0, 0, 2.0300, 103.3180],
+  ['Batu Pahat', 2, 2, 0, 0, 1.8540, 102.9330],
+  ['Mersing', 2, 2, 0, 0, 2.4310, 103.8400],
+  ['Pontian', 1, 1, 0, 0, 1.4860, 103.3890],
+  ['Muar', 1, 1, 0, 0, 2.0440, 102.5680],
+  ['Segamat', 1, 1, 0, 0, 2.5140, 102.8150]
+];
+
+// 13 Industry Sectors (Total = 44 demand records)
+const sectors = [
+  ['Manufacturing (E&E, Machinery, Automation)', 5, 4, 'High'],
+  ['Agriculture & Agro-food', 5, 5, 'High'],
+  ['Transportation, Maritime & Logistics', 4, 3, 'High'],
+  ['Wholesale, Retail & Supply Chain', 4, 3, 'High'],
+  ['Healthcare & Allied Health', 4, 4, 'High'],
+  ['Hospitality, Tourism & Personal Services', 4, 4, 'High'],
+  ['Construction & Infrastructure', 3, 3, 'High'],
+  ['Chemical, Petrochemical & Lab Science', 3, 2, 'High'],
+  ['Energy, Utilities & Renewables', 3, 3, 'High'],
+  ['ICT & Digital Economy', 3, 3, 'High'],
+  ['Automotive & Mobility (incl. EV)', 3, 3, 'Medium'],
+  ['Business, Finance & Professional Services', 2, 2, 'Medium'],
+  ['Creative Content & Digital Media', 1, 1, 'Low-Medium']
+];
+
+// District-specific Industry Demand Sector Profiles (sums strictly to each district's record count)
+const districtDemandProfiles = {
+  'Johor Bahru': [
+    { sector: 'Business, Finance & Professional Services', count: 2, priority: 'High' },
+    { sector: 'Wholesale, Retail & Supply Chain', count: 2, priority: 'High' },
+    { sector: 'Hospitality, Tourism & Personal Services', count: 2, priority: 'High' },
+    { sector: 'Healthcare & Allied Health', count: 2, priority: 'High' },
+    { sector: 'ICT & Digital Economy', count: 1, priority: 'High' },
+    { sector: 'Construction & Infrastructure', count: 1, priority: 'Medium' }
+  ],
+  'Iskandar Puteri': [
+    { sector: 'ICT & Digital Economy', count: 2, priority: 'High' },
+    { sector: 'Manufacturing (E&E, Machinery, Automation)', count: 2, priority: 'High' },
+    { sector: 'Healthcare & Allied Health', count: 1, priority: 'High' },
+    { sector: 'Energy, Utilities & Renewables', count: 1, priority: 'High' },
+    { sector: 'Automotive & Mobility (incl. EV)', count: 1, priority: 'Medium' },
+    { sector: 'Construction & Infrastructure', count: 1, priority: 'Medium' },
+    { sector: 'Creative Content & Digital Media', count: 1, priority: 'Low-Medium' }
+  ],
+  'Pasir Gudang': [
+    { sector: 'Manufacturing (E&E, Machinery, Automation)', count: 2, priority: 'High' },
+    { sector: 'Chemical, Petrochemical & Lab Science', count: 2, priority: 'High' },
+    { sector: 'Transportation, Maritime & Logistics', count: 2, priority: 'High' },
+    { sector: 'Energy, Utilities & Renewables', count: 1, priority: 'High' },
+    { sector: 'Automotive & Mobility (incl. EV)', count: 1, priority: 'Medium' }
+  ],
+  'Kota Tinggi': [
+    { sector: 'Chemical, Petrochemical & Lab Science', count: 1, priority: 'High' },
+    { sector: 'Energy, Utilities & Renewables', count: 1, priority: 'High' },
+    { sector: 'Hospitality, Tourism & Personal Services', count: 1, priority: 'High' },
+    { sector: 'Transportation, Maritime & Logistics', count: 1, priority: 'High' },
+    { sector: 'Agriculture & Agro-food', count: 1, priority: 'High' }
+  ],
+  'Kulai': [
+    { sector: 'Manufacturing (E&E, Machinery, Automation)', count: 1, priority: 'High' },
+    { sector: 'Wholesale, Retail & Supply Chain', count: 1, priority: 'High' },
+    { sector: 'Automotive & Mobility (incl. EV)', count: 1, priority: 'Medium' }
+  ],
+  'Kluang': [
+    { sector: 'Agriculture & Agro-food', count: 1, priority: 'High' },
+    { sector: 'Construction & Infrastructure', count: 1, priority: 'High' }
+  ],
+  'Batu Pahat': [
+    { sector: 'Manufacturing (E&E, Machinery, Automation)', count: 1, priority: 'High' },
+    { sector: 'Wholesale, Retail & Supply Chain', count: 1, priority: 'High' }
+  ],
+  'Mersing': [
+    { sector: 'Hospitality, Tourism & Personal Services', count: 1, priority: 'High' },
+    { sector: 'Agriculture & Agro-food', count: 1, priority: 'High' }
+  ],
+  'Pontian': [
+    { sector: 'Transportation, Maritime & Logistics', count: 1, priority: 'High' }
+  ],
+  'Muar': [
+    { sector: 'Agriculture & Agro-food', count: 1, priority: 'High' }
+  ],
+  'Segamat': [
+    { sector: 'Agriculture & Agro-food', count: 1, priority: 'High' }
+  ]
+};
+
+// Supply-to-Demand Sector Alignment Taxonomy
+const matches = {
+  'Engineering, Manufacturing & Construction': [
+    'Manufacturing (E&E, Machinery, Automation)',
+    'Construction & Infrastructure',
+    'Automotive & Mobility (incl. EV)',
+    'Chemical, Petrochemical & Lab Science',
+    'Energy, Utilities & Renewables',
+    'Transportation, Maritime & Logistics'
+  ],
+  'Arts & Humanities': [
+    'Creative Content & Digital Media',
+    'Hospitality, Tourism & Personal Services'
+  ],
+  'Services': [
+    'Healthcare & Allied Health',
+    'Hospitality, Tourism & Personal Services',
+    'Wholesale, Retail & Supply Chain',
+    'Transportation, Maritime & Logistics'
+  ],
+  'Science, Mathematics & Computer': [
+    'Manufacturing (E&E, Machinery, Automation)',
+    'ICT & Digital Economy',
+    'Energy, Utilities & Renewables',
+    'Healthcare & Allied Health',
+    'Chemical, Petrochemical & Lab Science'
+  ],
+  'Social Science, Business & Law': [
+    'Business, Finance & Professional Services',
+    'Wholesale, Retail & Supply Chain',
+    'Transportation, Maritime & Logistics',
+    'Hospitality, Tourism & Personal Services'
+  ],
+  'Business, Administration & Law': [
+    'Business, Finance & Professional Services',
+    'Wholesale, Retail & Supply Chain',
+    'Transportation, Maritime & Logistics'
+  ],
+  'Information & Communication Technologies': [
+    'ICT & Digital Economy',
+    'Manufacturing (E&E, Machinery, Automation)'
+  ],
+  'Natural Sciences, Mathematics & Statistics': [
+    'Agriculture & Agro-food',
+    'Chemical, Petrochemical & Lab Science',
+    'Healthcare & Allied Health',
+    'Energy, Utilities & Renewables'
+  ],
+  'General Programmes': []
+};
+
+// ============================================================================
+// 2. APPLICATION STATE & HELPERS
+// ============================================================================
+const state = {
+  district: null,      // string | null (e.g., 'Pasir Gudang')
+  institution: null,   // string | null (e.g., 'Politeknik Ibrahim Sultan')
+  field: null,         // string | null (e.g., 'Engineering, Manufacturing & Construction')
+  search: '',          // string
+  chartMode: 'doughnut',
+  inspect: false
+};
+
+let chart, map, il, dl, boundaryLayer, boundaryLabels, geoJsonLayer, imagery, street;
+const $ = id => document.getElementById(id);
+const fmt = n => Number(n || 0).toLocaleString('en-MY');
+const norm = v => String(v || '').toLowerCase().replace(/\b(daerah|district)\b/g, '').replace(/[^a-z]/g, '');
+
+// Clock (Asia/Kuala_Lumpur)
+function updateClock() {
+  const d = new Date();
+  $('date').textContent = d.toLocaleDateString('en-MY', {
+    weekday: 'long', day: '2-digit', month: 'long', year: 'numeric', timeZone: 'Asia/Kuala_Lumpur'
+  }) + ' · MYT';
+  $('time').textContent = d.toLocaleTimeString('en-MY', {
+    hour12: false, timeZone: 'Asia/Kuala_Lumpur'
+  }) + ' MYT';
+}
+updateClock();
+setInterval(updateClock, 1000);
+
+// ============================================================================
+// 3. MULTI-DIMENSIONAL QUERY COMPUTATION ENGINE
+// ============================================================================
+function getFilteredData() {
+  const qSearch = state.search.trim().toLowerCase();
+
+  // Institutions matching District + Search + Field
+  const matchingInsts = instEnriched.filter(item => {
+    if (state.district && item.district !== state.district) return false;
+    if (state.institution && item.name !== state.institution) return false;
+    if (state.field && !item.offered.includes(state.field)) return false;
+    if (qSearch && !item.name.toLowerCase().includes(qSearch) && !item.district.toLowerCase().includes(qSearch)) return false;
+    return true;
+  });
+
+  // Institutions for field distribution (filtered by District, Institution, and Search, NOT locked to single field so user sees full distribution)
+  const supplyScopeInsts = instEnriched.filter(item => {
+    if (state.district && item.district !== state.district) return false;
+    if (state.institution && item.name !== state.institution) return false;
+    if (qSearch && !item.name.toLowerCase().includes(qSearch) && !item.district.toLowerCase().includes(qSearch)) return false;
+    return true;
+  });
+
+  // Compute dynamic Field of Study Distribution
+  const isStatewideSupply = !state.district && !state.institution && !qSearch;
+  const fieldStats = fields.map(([fname, stateGrad, stateIntake]) => {
+    if (isStatewideSupply) {
+      return { name: fname, grad: stateGrad, intake: stateIntake };
+    }
+    let g = 0, ink = 0;
+    supplyScopeInsts.forEach(item => {
+      if (item.fieldBreakdown[fname]) {
+        g += item.fieldBreakdown[fname].grad;
+        ink += item.fieldBreakdown[fname].intake;
+      }
+    });
+    return { name: fname, grad: g, intake: ink };
+  });
+
+  // Total graduate output for active filters
+  let totalFilteredGrad = 0;
+  let totalFilteredIntake = 0;
+  if (isStatewideSupply && !state.field) {
+    totalFilteredGrad = 31814;
+    totalFilteredIntake = 41953;
+  } else {
+    fieldStats.forEach(fs => {
+      if (!state.field || fs.name === state.field) {
+        totalFilteredGrad += fs.grad;
+        totalFilteredIntake += fs.intake;
+      }
+    });
+  }
+
+  // Active District Demand Records & Sector Breakdown
+  const activeDistrictRows = state.district
+    ? districts.filter(d => d[0] === state.district)
+    : districts;
+
+  const totalDemandRecords = activeDistrictRows.reduce((s, d) => s + d[1], 0);
+  const highDemand = activeDistrictRows.reduce((s, d) => s + d[2], 0);
+  const medLowDemand = activeDistrictRows.reduce((s, d) => s + d[3] + d[4], 0);
+
+  // Active Sector Profile list
+  let activeSectors = [];
+  if (state.district) {
+    activeSectors = (districtDemandProfiles[state.district] || []).map(x => [x.sector, x.count, 1, x.priority]);
+  } else {
+    activeSectors = sectors;
+  }
+
+  // If a field is selected, filter/highlight matched sectors
+  const fieldMatchedSectorNames = state.field ? (matches[state.field] || []) : null;
+  const matchedSectorsCount = fieldMatchedSectorNames
+    ? activeSectors.filter(s => fieldMatchedSectorNames.includes(s[0])).length
+    : activeSectors.length;
+
+  return {
+    matchingInsts,
+    supplyScopeInsts,
+    fieldStats,
+    totalFilteredGrad,
+    totalFilteredIntake,
+    activeDistrictRows,
+    totalDemandRecords,
+    highDemand,
+    medLowDemand,
+    activeSectors,
+    matchedSectorsCount
+  };
+}
+
+// ============================================================================
+// 4. RENDERING: DROPDOWNS, CHIPS, KPIS, SUPPLY, DEMAND & SKILL ALIGNMENT
+// ============================================================================
+function populateDropdowns() {
+  // Populate District dropdown
+  const dSel = $('districtSelect');
+  dSel.innerHTML = `<option value="">All Johor Districts (11 Hubs)</option>` +
+    districts.map(d => `<option value="${d[0]}">${d[0]} (${d[1]} demand records)</option>`).join('');
+
+  // Populate Field dropdown
+  const fSel = $('fieldSelect');
+  fSel.innerHTML = `<option value="">All Fields of Study (${fields.length})</option>` +
+    fields.map(f => `<option value="${f[0]}">${f[0]}</option>`).join('');
+}
+
+function syncControls() {
+  $('districtSelect').value = state.district || '';
+  $('fieldSelect').value = state.field || '';
+  $('instSearch').value = state.search;
+
+  // Filter institution dropdown options based on current district & search
+  const qSearch = state.search.trim().toLowerCase();
+  const availInsts = instEnriched.filter(item => {
+    if (state.district && item.district !== state.district) return false;
+    if (state.field && !item.offered.includes(state.field)) return false;
+    if (qSearch && !item.name.toLowerCase().includes(qSearch) && !item.district.toLowerCase().includes(qSearch)) return false;
+    return true;
+  });
+
+  const iSel = $('instSelect');
+  iSel.innerHTML = `<option value="">All Matching Institutions (${availInsts.length})</option>` +
+    availInsts.map(i => `<option value="${i.name}">${i.name} · ${i.district} (${fmt(i.totalGrad)})</option>`).join('');
+  iSel.value = state.institution || '';
+
+  // Active Filter Chips
+  const chips = [];
+  if (state.district) {
+    chips.push(`<span class="chip">District: ${state.district} <button onclick="setDistrict(null)" title="Remove District Filter">×</button></span>`);
+  }
+  if (state.institution) {
+    chips.push(`<span class="chip">Institution: ${state.institution} <button onclick="setInstitution(null)" title="Remove Institution Filter">×</button></span>`);
+  }
+  if (state.field) {
+    chips.push(`<span class="chip">Field: ${state.field} <button onclick="setField(null)" title="Remove Field Filter">×</button></span>`);
+  }
+  if (state.search.trim()) {
+    chips.push(`<span class="chip">Search: "${state.search.trim()}" <button onclick="setSearch('')" title="Clear Search">×</button></span>`);
+  }
+
+  $('activeChips').innerHTML = chips.length
+    ? chips.join('')
+    : `<span class="chip neutral">Active Scope: Statewide Johor (No Filters Applied)</span>`;
+}
+
+function renderAll() {
+  syncControls();
+  const data = getFilteredData();
+
+  // 1. Update Top Header KPIs
+  $('scopeBadge').textContent = state.district
+    ? `ACTIVE DISTRICT QUERY: ${state.district.toUpperCase()}`
+    : (state.institution ? `ACTIVE INSTITUTION: ${state.institution.toUpperCase()}` : 'SCOPE: JOHOR STATEWIDE (11 HUBS / 10 DISTRICTS)');
+
+  $('kpiInstVal').textContent = data.matchingInsts.length;
+  $('kpiInstSub').textContent = state.district
+    ? `Located in ${state.district}`
+    : (state.field ? `Offering ${state.field.split(',')[0]}` : 'Johor institutions active');
+
+  $('kpiGradVal').textContent = fmt(data.totalFilteredGrad);
+  $('kpiGradSub').textContent = (state.district || state.institution || state.field)
+    ? `${((data.totalFilteredGrad / 31814) * 100).toFixed(1)}% of Johor graduate output`
+    : '2015–2024 · Johor-filtered';
+
+  $('kpiDemandVal').textContent = data.totalDemandRecords;
+  $('kpiDemandSub').textContent = state.district
+    ? `${data.highDemand} High · ${data.medLowDemand} Med/Low in ${state.district}`
+    : 'Across 11 Johor hubs';
+
+  $('kpiSectorVal').textContent = data.matchedSectorsCount;
+  $('kpiSectorSub').textContent = state.district
+    ? `Active demand sectors in ${state.district}`
+    : (state.field ? 'Aligned industry sectors' : 'Demand classifications');
+
+  $('querySummaryText').textContent =
+    `Filtered Result: ${data.matchingInsts.length} TVET institution(s) · ${fmt(data.totalFilteredGrad)} graduates · ${data.totalDemandRecords} industry demand records.`;
+
+  // 2. Render Left Panel: Field of Study Distribution
+  const scopeGradSum = data.fieldStats.reduce((s, f) => s + f.grad, 0);
+  const scopeIntakeSum = data.fieldStats.reduce((s, f) => s + f.intake, 0);
+  const maxFieldGrad = Math.max(1, ...data.fieldStats.map(f => f.grad));
+
+  $('supplyGradMetric').textContent = fmt(data.totalFilteredGrad);
+  $('supplyIntakeMetric').textContent = fmt(data.totalFilteredIntake);
+  $('chartScopeNote').textContent = state.institution
+    ? state.institution
+    : (state.district ? `${state.district} supply` : 'Statewide output');
+
+  $('fieldSubtitle').textContent = state.district || state.institution
+    ? `Showing field distribution for ${state.institution || state.district}. Click a field to filter.`
+    : 'Click any field to filter institutions, map markers, and sector alignment.';
+
+  $('fields').innerHTML = data.fieldStats.map(f => {
+    const pct = scopeGradSum > 0 ? ((f.grad / scopeGradSum) * 100).toFixed(1) : '0.0';
+    const isSelected = state.field === f.name;
+    const dimmed = f.grad === 0 ? 'opacity:0.45;' : '';
+    return `
+      <button class="field ${isSelected ? 'active' : ''}" style="${dimmed}" data-field="${f.name}">
+        <div style="display:flex;justify-content:space-between;gap:6px;align-items:flex-start">
+          <b style="font-size:11.5px">${f.name}</b>
+          <b style="color:#8de7f2;white-space:nowrap">${fmt(f.grad)}</b>
+        </div>
+        <div class="muted" style="font-size:10px;margin-top:3px">
+          ${pct}% of ${state.district || state.institution ? 'filtered' : 'graduate'} output · Est. intake ${fmt(f.intake)}
+        </div>
+        <div class="track">
+          <div class="fill" style="width:${(f.grad / maxFieldGrad) * 100}%"></div>
+        </div>
+      </button>
+    `;
+  }).join('');
+
+  document.querySelectorAll('[data-field]').forEach(btn => {
+    btn.onclick = () => {
+      const f = btn.dataset.field;
+      setField(state.field === f ? null : f);
+    };
+  });
+
+  drawChart(data.fieldStats);
+
+  // 3. Render Left Panel: Filtered TVET Institution Directory
+  $('instCountBadge').textContent = `${data.matchingInsts.length} Institution${data.matchingInsts.length === 1 ? '' : 's'}`;
+  $('instDirectory').innerHTML = data.matchingInsts.length
+    ? data.matchingInsts.map(item => {
+        const isSel = state.institution === item.name;
+        const fieldGradText = state.field && item.fieldBreakdown[state.field]
+          ? `<span style="color:#8de7f2">(${fmt(item.fieldBreakdown[state.field].grad)} in field)</span>`
+          : '';
+        return `
+          <button class="inst-card ${isSel ? 'active' : ''}" data-inst="${item.name}">
+            <div style="display:flex;justify-content:space-between;gap:6px;align-items:center">
+              <b style="font-size:11.5px;color:#f8fafc">${item.name}</b>
+              <span class="pill badge-hub">${item.district}</span>
+            </div>
+            <div class="muted" style="font-size:10.5px;margin-top:4px">
+              Total Output: <b style="color:#e2e8f0">${fmt(item.totalGrad)}</b> ${fieldGradText} · ${item.offered.length} fields
+            </div>
+            <div class="muted" style="font-size:10px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+              ${item.offered.join(' · ')}
+            </div>
+          </button>
+        `;
+      }).join('')
+    : `<div class="muted" style="padding:10px;font-size:11px">No TVET institutions match the combined District, Search, and Field filter criteria.</div>`;
+
+  document.querySelectorAll('[data-inst]').forEach(btn => {
+    btn.onclick = () => {
+      const name = btn.dataset.inst;
+      setInstitution(state.institution === name ? null : name);
+    };
+  });
+
+  // 4. Render Right Panel: Industry Demand by District
+  $('highDemandCount').textContent = data.highDemand;
+  $('medLowDemandCount').textContent = data.medLowDemand;
+
+  $('districts').innerHTML = districts.map(d => {
+    const isSel = state.district === d[0];
+    const dimmed = state.district && !isSel ? 'opacity:0.55;' : '';
+    const instCountInDist = instEnriched.filter(x => x.district === d[0]).length;
+    return `
+      <button class="dist-card ${isSel ? 'active' : ''}" style="${dimmed}" data-dist="${d[0]}">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <b>${d[0]}</b>
+          <div>
+            <span class="pill" style="margin-right:4px">${instCountInDist} TVET</span>
+            <b style="color:#ffd17b">${d[1]} records</b>
+          </div>
+        </div>
+        <div class="track">
+          <div class="fill" style="width:${(d[2] / d[1]) * 100}%;background:#ff715e"></div>
+        </div>
+        <div class="muted" style="margin-top:4px;font-size:10.5px">
+          ${d[2]} High · ${d[3]} Medium · ${d[4]} Low-Medium demand
+        </div>
+      </button>
+    `;
+  }).join('');
+
+  document.querySelectorAll('[data-dist]').forEach(btn => {
+    btn.onclick = () => {
+      const distName = btn.dataset.dist;
+      setDistrict(state.district === distName ? null : distName);
+    };
+  });
+
+  // 5. Render Right Panel: Potential Skill Alignment based on District / Field / Institution Query
+  renderSkillAlignment(data);
+
+  // 6. Render Right Panel: Industry Sector Profile
+  $('sectorHeading').textContent = state.district
+    ? `INDUSTRY SECTOR PROFILE · ${state.district.toUpperCase()}`
+    : 'STATEWIDE INDUSTRY SECTOR PROFILE';
+
+  $('sectors').innerHTML = data.activeSectors.map(s => {
+    const isMatched = !state.field || (matches[state.field] || []).includes(s[0]);
+    const badgeClass = s[3] === 'High' ? 'badge-gap' : (s[3] === 'Medium' ? 'badge-mod' : 'pill');
+    return `
+      <div class="row" style="${isMatched ? '' : 'opacity:0.42'}">
+        <div style="display:flex;justify-content:space-between;gap:6px;align-items:flex-start">
+          <b>${s[0]}</b>
+          <span class="pill ${badgeClass}">${s[3]}</span>
+        </div>
+        <div class="muted" style="margin-top:3px;font-size:10.5px">
+          ${s[1]} demand record${s[1] > 1 ? 's' : ''} ${state.district ? `in ${state.district}` : `across ${s[2]} districts`}
+          ${state.field && isMatched ? ' · <span style="color:#6ee7b7">Aligned with selected field</span>' : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  // 7. Update Map Markers & Polygon Highlights
+  updateMapLayers(data);
+}
+
+// ============================================================================
+// 5. POTENTIAL SKILL ALIGNMENT ENGINE (DISTRICT / INSTITUTION / FIELD)
+// ============================================================================
+function renderSkillAlignment(data) {
+  const summaryEl = $('alignmentSummary');
+  const matchesEl = $('matches');
+
+  // Case A: District Query Active (or Institution active which implies a district)
+  const targetDistrict = state.district || (state.institution ? instEnriched.find(i => i.name === state.institution)?.district : null);
+
+  if (targetDistrict) {
+    $('alignmentHeading').textContent = `Skills Alignment · ${targetDistrict}`;
+    const localDemandSectors = districtDemandProfiles[targetDistrict] || [];
+    const localInsts = instEnriched.filter(i => {
+      if (i.district !== targetDistrict) return false;
+      if (state.institution && i.name !== state.institution) return false;
+      return true;
+    });
+
+    // Aggregate local graduate output by field
+    const localFieldSupply = {};
+    localInsts.forEach(instItem => {
+      Object.entries(instItem.fieldBreakdown).forEach(([fName, stats]) => {
+        if (!state.field || fName === state.field) {
+          localFieldSupply[fName] = (localFieldSupply[fName] || 0) + stats.grad;
+        }
+      });
+    });
+
+    const strongMatches = [];
+    const demandGaps = [];
+    const matchedFieldsSet = new Set();
+
+    localDemandSectors.forEach(dSec => {
+      // Find local fields that feed into this demand sector
+      const supplyingFields = Object.entries(localFieldSupply)
+        .filter(([fName, grad]) => grad > 0 && (matches[fName] || []).includes(dSec.sector))
+        .sort((a, b) => b[1] - a[1]);
+
+      if (supplyingFields.length > 0) {
+        supplyingFields.forEach(([fName]) => matchedFieldsSet.add(fName));
+        const totalSectorSupply = supplyingFields.reduce((s, x) => s + x[1], 0);
+        strongMatches.push({
+          sector: dSec.sector,
+          demandCount: dSec.count,
+          priority: dSec.priority,
+          supplyingFields,
+          totalSectorSupply
+        });
+      } else {
+        // Identify statewide TVET fields that could close this gap
+        const recommendedFields = Object.entries(matches)
+          .filter(([, secs]) => secs.includes(dSec.sector))
+          .map(([fName]) => fName);
+        demandGaps.push({
+          sector: dSec.sector,
+          demandCount: dSec.count,
+          priority: dSec.priority,
+          recommendedFields
+        });
+      }
+    });
+
+    // Surplus / Exportable Talent: Local fields with graduates that don't directly match top local district demand sectors
+    const surplusFields = Object.entries(localFieldSupply)
+      .filter(([fName, grad]) => grad > 0 && !matchedFieldsSet.has(fName))
+      .sort((a, b) => b[1] - a[1]);
+
+    const coveragePct = localDemandSectors.length > 0
+      ? Math.round((strongMatches.length / localDemandSectors.length) * 100)
+      : 0;
+
+    summaryEl.innerHTML = `
+      <div class="align-score-row">
+        <span style="font-weight:700;font-size:11.5px;color:#f8fafc">District Demand Coverage</span>
+        <span class="pill ${coveragePct >= 65 ? 'badge-match' : 'badge-mod'}">${coveragePct}% Sector Coverage</span>
+      </div>
+      <div class="track" style="margin-top:2px">
+        <div class="fill" style="width:${coveragePct}%;background:${coveragePct >= 65 ? '#34d399' : '#ffc857'}"></div>
+      </div>
+      <div class="align-kpis">
+        <div class="align-kpi-item">
+          <div style="font-size:15px;font-weight:800;color:#6ee7b7">${strongMatches.length}</div>
+          <div class="muted" style="font-size:9.5px">STRONG MATCHES</div>
+        </div>
+        <div class="align-kpi-item">
+          <div style="font-size:15px;font-weight:800;color:#ff9c8e">${demandGaps.length}</div>
+          <div class="muted" style="font-size:9.5px">DEMAND GAPS</div>
+        </div>
+        <div class="align-kpi-item">
+          <div style="font-size:15px;font-weight:800;color:#8de7f2">${surplusFields.length}</div>
+          <div class="muted" style="font-size:9.5px">TALENT HUB FIELDS</div>
+        </div>
+      </div>
+    `;
+
+    let html = '';
+
+    // Section 1: Strong Local Matches
+    strongMatches.forEach(m => {
+      html += `
+        <div class="row">
+          <div style="display:flex;justify-content:space-between;gap:6px;align-items:flex-start">
+            <b style="color:#f8fafc">${m.sector}</b>
+            <span class="pill badge-match">Strong Local Match</span>
+          </div>
+          <div class="muted" style="margin-top:4px;font-size:10.5px">
+            District Demand: <b>${m.demandCount} record${m.demandCount > 1 ? 's' : ''}</b> (${m.priority}) · Local Supply: <b style="color:#6ee7b7">${fmt(m.totalSectorSupply)} grads</b>
+          </div>
+          <div class="muted" style="margin-top:3px;font-size:10px">
+            Supplied via: ${m.supplyingFields.map(([fn, g]) => `${fn} (${fmt(g)})`).join(', ')}
+          </div>
+        </div>
+      `;
+    });
+
+    // Section 2: Demand Gaps
+    demandGaps.forEach(g => {
+      html += `
+        <div class="row">
+          <div style="display:flex;justify-content:space-between;gap:6px;align-items:flex-start">
+            <b style="color:#f8fafc">${g.sector}</b>
+            <span class="pill badge-gap">Demand Gap</span>
+          </div>
+          <div class="muted" style="margin-top:4px;font-size:10.5px">
+            District Demand: <b>${g.demandCount} record${g.demandCount > 1 ? 's' : ''}</b> (${g.priority}) · <span style="color:#ff9c8e">0 local TVET grads in ${targetDistrict}</span>
+          </div>
+          <div class="muted" style="margin-top:3px;font-size:10px">
+            Requires talent inflow / program expansion: ${g.recommendedFields.slice(0, 2).join(' or ') || 'Specialized workforce'}
+          </div>
+        </div>
+      `;
+    });
+
+    // Section 3: Talent Hub / Exportable Supply
+    surplusFields.forEach(([fName, grad]) => {
+      const targetSectors = (matches[fName] || []).slice(0, 2).join(', ') || 'General regional industry';
+      html += `
+        <div class="row">
+          <div style="display:flex;justify-content:space-between;gap:6px;align-items:flex-start">
+            <b style="color:#f8fafc">${fName}</b>
+            <span class="pill badge-hub">Talent Hub / Exportable</span>
+          </div>
+          <div class="muted" style="margin-top:4px;font-size:10.5px">
+            Local Output: <b style="color:#8de7f2">${fmt(grad)} grads</b> · Feeds regional Johor corridors (${targetSectors})
+          </div>
+        </div>
+      `;
+    });
+
+    matchesEl.innerHTML = html || `<div class="muted" style="padding:8px">No alignment records for current selection.</div>`;
+    return;
+  }
+
+  // Case B: Statewide View (No specific district selected)
+  $('alignmentHeading').textContent = 'Potential Skills Alignment';
+  if (state.field) {
+    const alignedSecs = matches[state.field] || [];
+    const fieldGrad = stateFieldMap[state.field]?.grad || 0;
+    summaryEl.innerHTML = `
+      <div class="align-score-row">
+        <span style="font-weight:700;font-size:11.5px;color:#f8fafc">Field-to-Sector Alignment</span>
+        <span class="pill badge-match">${alignedSecs.length} Target Sectors</span>
+      </div>
+      <div class="muted" style="font-size:10.5px">
+        Statewide supply of <b style="color:#8de7f2">${fmt(fieldGrad)} graduates</b> in <b>${state.field}</b> maps to ${alignedSecs.length} Johor industry sectors. Select a District to inspect local supply gaps.
+      </div>
+    `;
+
+    matchesEl.innerHTML = alignedSecs.length
+      ? alignedSecs.map(sName => {
+          const secObj = sectors.find(x => x[0] === sName);
+          return `
+            <div class="row">
+              <div style="display:flex;justify-content:space-between;gap:6px;align-items:flex-start">
+                <b>${sName}</b>
+                <span class="pill badge-match">Aligned Sector</span>
+              </div>
+              <div class="muted" style="margin-top:4px;font-size:10.5px">
+                ${secObj ? `${secObj[1]} statewide demand records across ${secObj[2]} districts · Priority: ${secObj[3]}` : 'Indicative taxonomy relationship'}
+              </div>
+            </div>
+          `;
+        }).join('')
+      : `<div class="row"><div class="muted">Broad foundational skills; no direct sector match established.</div></div>`;
+  } else {
+    summaryEl.innerHTML = `
+      <div class="align-score-row">
+        <span style="font-weight:700;font-size:11.5px;color:#f8fafc">Statewide Supply–Demand Matrix</span>
+        <span class="pill badge-hub">Select District</span>
+      </div>
+      <div class="muted" style="font-size:10.5px">
+        Query any <b>Johor District</b> (e.g., Pasir Gudang, Iskandar Puteri, Kota Tinggi, Muar) to evaluate local TVET supply coverage, demand gaps, and exportable talent hubs.
+      </div>
+    `;
+
+    // Show quick district alignment preview cards
+    matchesEl.innerHTML = districts.slice(0, 6).map(d => {
+      const distName = d[0];
+      const localInsts = instEnriched.filter(i => i.district === distName);
+      const localGrad = localInsts.reduce((s, i) => s + i.totalGrad, 0);
+      return `
+        <div class="row" style="cursor:pointer" onclick="setDistrict('${distName}')">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <b style="color:#8de7f2">${distName}</b>
+            <span class="pill ${localGrad > 0 ? 'badge-match' : 'badge-gap'}">${localInsts.length} TVET · ${d[1]} Demand</span>
+          </div>
+          <div class="muted" style="margin-top:3px;font-size:10.5px">
+            Local TVET Supply: <b>${fmt(localGrad)} grads</b> · Click to analyze district skill alignment →
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+}
+
+// ============================================================================
+// 6. CHART.JS DYNAMIC VISUALIZATION
+// ============================================================================
+function drawChart(fieldStats) {
+  if (!window.Chart) return;
+  if (chart) chart.destroy();
+
+  const nonZero = fieldStats.filter(f => f.grad > 0);
+  const displayData = nonZero.length ? nonZero : fieldStats;
+
+  chart = new Chart($('chart'), {
+    type: state.chartMode,
+    data: {
+      labels: displayData.map(x => x.name),
+      datasets: [{
+        data: displayData.map(x => x.grad),
+        backgroundColor: [
+          '#32bdd4', '#4489c7', '#46b99a', '#a28ad8',
+          '#e4a65a', '#5babc4', '#de7e86', '#8aaf69', '#9ba8b8'
+        ],
+        borderColor: '#0e1b2a',
+        borderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          display: state.chartMode === 'doughnut',
+          position: 'bottom',
+          labels: { color: '#bdcede', font: { size: 9 }, boxWidth: 9, padding: 8 }
+        },
+        tooltip: {
+          callbacks: {
+            label: c => ` ${fmt(c.raw)} graduates`
+          }
+        }
+      },
+      scales: state.chartMode === 'bar' ? {
+        x: {
+          ticks: {
+            color: '#bdcede',
+            font: { size: 8 },
+            callback: function(val) {
+              const lbl = this.getLabelForValue(val);
+              return lbl.length > 16 ? lbl.slice(0, 15) + '…' : lbl;
+            }
+          },
+          grid: { display: false }
+        },
+        y: {
+          ticks: { color: '#bdcede', font: { size: 9 } },
+          grid: { color: '#223649' }
+        }
+      } : {}
+    }
+  });
+}
+
+// ============================================================================
+// 7. LEAFLET GIS MAP & MPBP DISTRICT BOUNDARIES
+// ============================================================================
+function updateNodeInspector(type, name, lat, lon, out, detail, districtTag) {
+  $('lat').textContent = Number(lat).toFixed(5) + '°';
+  $('lon').textContent = Number(lon).toFixed(5) + '°';
+  $('selected').textContent = name;
+  $('output').textContent = out;
+  $('detail').innerHTML = `<b style="color:#8de7f2">${type}</b> · ${detail}`;
+  if (districtTag) $('inspectorDistrictTag').textContent = districtTag;
+}
+
+function updateMapLayers(data) {
+  if (!map) return;
+
+  // 1. Update TVET Institution Markers
+  il.clearLayers();
+  const activeNames = new Set(data.matchingInsts.map(i => i.name));
+
+  instEnriched.forEach(d => {
+    const isMatch = activeNames.has(d.name);
+    const isExactInst = state.institution === d.name;
+    const baseRadius = Math.max(6, Math.min(13, 5 + Math.sqrt(d.totalGrad) / 20));
+
+    const marker = L.circleMarker([d.lat, d.lon], {
+      radius: isExactInst ? baseRadius + 4 : baseRadius,
+      color: isExactInst ? '#ffffff' : (isMatch ? '#8de7f2' : '#4a5c6e'),
+      fillColor: isExactInst ? '#34d399' : (isMatch ? '#25c7e8' : '#4a5c6e'),
+      fillOpacity: isMatch ? 0.95 : 0.18,
+      weight: isExactInst ? 3 : 2
+    });
+
+    marker.bindPopup(`
+      <div style="min-width:210px">
+        <b style="color:#8de7f2;font-size:13px">${d.name}</b><br>
+        <span style="font-size:11px;color:#94a3b8">District Hub: <b>${d.district}</b></span><br>
+        <div style="margin:5px 0;font-size:11.5px">Graduate Output (2015–2024): <b>${fmt(d.totalGrad)}</b></div>
+        <div style="font-size:10.5px;color:#cbd5e1"><b>Fields (${d.offered.length}):</b> ${d.offered.join(', ')}</div>
+      </div>
+    `);
+
+    marker.on('click', () => {
+      updateNodeInspector(
+        'TVET Institution',
+        d.name,
+        d.lat,
+        d.lon,
+        fmt(d.totalGrad) + ' grads',
+        `${d.note}. Offers ${d.offered.length} fields: ${d.offered.join('; ')}.`,
+        d.district
+      );
+      setInstitution(d.name, false);
+    });
+
+    marker.addTo(il);
+  });
+
+  // 2. Update Industry Demand Hub Markers
+  dl.clearLayers();
+  districts.forEach(d => {
+    const isDistMatch = !state.district || state.district === d[0];
+    const fill = d[2] >= 5 ? '#ff654e' : (d[3] ? '#ffc75b' : '#a98bff');
+
+    const m = L.circleMarker([d[5], d[6]], {
+      radius: (state.district === d[0] ? 11 : 7) + Math.sqrt(d[1]) * 2,
+      color: state.district === d[0] ? '#8de7f2' : '#ffffff',
+      weight: state.district === d[0] ? 2.5 : 1,
+      fillColor: fill,
+      fillOpacity: isDistMatch ? 0.88 : 0.16
+    });
+
+    m.bindPopup(`
+      <div>
+        <b style="color:#ffd17b;font-size:13px">${d[0]} Demand Hub</b><br>
+        <b>${d[1]}</b> industry demand records<br>
+        ${d[2]} High · ${d[3]} Medium · ${d[4]} Low-Medium
+      </div>
+    `);
+
+    m.on('click', () => {
+      setDistrict(d[0]);
+    });
+
+    m.addTo(dl);
+  });
+
+  // 3. Restyle GeoJSON District Polygons if loaded
+  if (geoJsonLayer) {
+    geoJsonLayer.setStyle(feature => styleDistrictPolygon(feature));
+  }
+}
+
+function getPolygonDistrictInfo(feature) {
+  const rawName = feature.properties?.KETERANGAN || feature.properties?.NAM || feature.properties?.DAERAH || feature.properties?.NAMA_DAERAH || feature.properties?.DISTRICT || 'Johor district';
+  const n = norm(rawName);
+  let matchedHubs = [];
+  if (n.includes('johorbahru')) {
+    matchedHubs = districts.filter(d => ['johorbahru', 'iskandarputeri', 'pasirgudang'].includes(norm(d[0])));
+  } else if (n.includes('tangkak') || n.includes('ledang')) {
+    matchedHubs = districts.filter(d => norm(d[0]) === 'muar');
+  } else {
+    matchedHubs = districts.filter(d => norm(d[0]) === n);
+  }
+  return { rawName, normName: n, matchedHubs };
+}
+
+function styleDistrictPolygon(feature) {
+  const { normName, matchedHubs } = getPolygonDistrictInfo(feature);
+  const count = matchedHubs.reduce((a, d) => a + d[1], 0);
+  const baseFill = count >= 8 ? '#e75e4d' : (count >= 4 ? '#d89b42' : (count > 0 ? '#559cb0' : '#62778b'));
+
+  // Check if polygon corresponds to active district query
+  let isActivePoly = false;
+  if (state.district) {
+    const selNorm = norm(state.district);
+    if (normName.includes('johorbahru') && ['johorbahru', 'iskandarputeri', 'pasirgudang'].includes(selNorm)) {
+      isActivePoly = true;
+    } else if ((normName.includes('tangkak') || normName.includes('ledang')) && selNorm === 'muar') {
+      isActivePoly = true;
+    } else if (normName === selNorm) {
+      isActivePoly = true;
+    }
+  }
+
+  return {
+    color: isActivePoly ? '#8de7f2' : '#f3f8ff',
+    weight: isActivePoly ? 3 : 1.4,
+    opacity: 0.95,
+    fillColor: isActivePoly ? '#38c9e0' : baseFill,
+    fillOpacity: state.district ? (isActivePoly ? 0.34 : 0.08) : 0.22,
+    dashArray: isActivePoly ? '' : '4 3'
+  };
+}
+
+function initMap() {
+  if (!window.L) return;
+  map = L.map('map').setView([2.02, 103.35], 8);
+  imagery = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    attribution: 'Tiles © Esri'
+  });
+  street = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap'
+  });
+  imagery.addTo(map);
+
+  boundaryLayer = L.layerGroup().addTo(map);
+  boundaryLabels = L.layerGroup().addTo(map);
+  il = L.layerGroup().addTo(map);
+  dl = L.layerGroup().addTo(map);
+
+  // Load Johor District Polygons from MPBP ArcGIS Feature Service
+  const boundaryUrl = 'https://smartgis.mpbp.gov.my/gisserver/rest/services/Boundary/Sempadan_Daerah_Johor/MapServer/12/query?where=1%3D1&outFields=*&returnGeometry=true&outSR=4326&f=geojson';
+
+  fetch(boundaryUrl)
+    .then(r => {
+      if (!r.ok) throw Error('Boundary service HTTP ' + r.status);
+      return r.json();
+    })
+    .then(gj => {
+      if (!gj.features || !gj.features.length) throw Error('No district polygon features returned');
+      geoJsonLayer = L.geoJSON(gj, {
+        style: styleDistrictPolygon,
+        onEachFeature: (feature, layer) => {
+          const { rawName, normName, matchedHubs } = getPolygonDistrictInfo(feature);
+          const count = matchedHubs.reduce((a, d) => a + d[1], 0);
+          const high = matchedHubs.reduce((a, d) => a + d[2], 0);
+          const med = matchedHubs.reduce((a, d) => a + d[3], 0);
+          const low = matchedHubs.reduce((a, d) => a + d[4], 0);
+
+          layer.bindPopup(`
+            <b>${rawName}</b><br>
+            Industry demand records: <b>${count}</b><br>
+            ${high} High · ${med} Medium · ${low} Low-Medium
+            ${matchedHubs.length > 1 ? '<br>Economic Hubs: ' + matchedHubs.map(d => d[0]).join(', ') : ''}
+          `);
+
+          layer.on('click', () => {
+            // Map polygon click to corresponding district query
+            let targetQueryDist = matchedHubs.length ? matchedHubs[0][0] : null;
+            if (normName.includes('johorbahru') && ['johorbahru', 'iskandarputeri', 'pasirgudang'].includes(norm(state.district))) {
+              targetQueryDist = state.district;
+            }
+            if (targetQueryDist) {
+              setDistrict(targetQueryDist);
+            } else {
+              const c = layer.getBounds().getCenter();
+              updateNodeInspector('District Boundary', rawName, c.lat, c.lng, count + ' demand records', `${high} High, ${med} Medium, ${low} Low-Medium demand records.`, rawName);
+            }
+          });
+
+          const center = layer.getBounds().getCenter();
+          L.marker(center, {
+            interactive: false,
+            icon: L.divIcon({
+              className: 'district-label',
+              html: `<span style="color:#fff;background:rgba(7,23,37,0.82);border:1px solid #86a8c4;border-radius:3px;padding:2px 5px;font-size:10px;font-weight:700;white-space:nowrap;text-shadow:0 1px 2px #000">${rawName}</span>`,
+              iconSize: [100, 20],
+              iconAnchor: [50, 10]
+            })
+          }).addTo(boundaryLabels);
+        }
+      });
+
+      boundaryLayer.addLayer(geoJsonLayer);
+      map.fitBounds(geoJsonLayer.getBounds(), { padding: [15, 15] });
+      $('boundarytoggle').classList.add('active');
+    })
+    .catch(err => {
+      $('detail').textContent = 'District boundary layer offline (' + err.message + '). Interactive TVET & District demand hubs remain fully active.';
+    });
+
+  map.on('mousemove', e => {
+    $('lat').textContent = e.latlng.lat.toFixed(5) + '°';
+    $('lon').textContent = e.latlng.lng.toFixed(5) + '°';
+  });
+
+  map.on('click', e => {
+    if (state.inspect) {
+      updateNodeInspector('Inspected Coordinate', 'Custom Map Point', e.latlng.lat, e.latlng.lng, '—', 'Manual coordinate telemetry inspection.', state.district || 'Johor');
+    }
+  });
+
+  L.control.scale({ imperial: false, metric: true }).addTo(map);
+}
+
+// ============================================================================
+// 8. STATE SETTERS & EVENT BINDINGS
+// ============================================================================
+function setDistrict(distName, flyTo = true) {
+  state.district = distName || null;
+  // Clear institution if it doesn't belong to newly selected district
+  if (state.district && state.institution) {
+    const instObj = instEnriched.find(i => i.name === state.institution);
+    if (instObj && instObj.district !== state.district) {
+      state.institution = null;
+    }
+  }
+  renderAll();
+
+  if (state.district && map && flyTo) {
+    const dRow = districts.find(d => d[0] === state.district);
+    if (dRow) {
+      map.flyTo([dRow[5], dRow[6]], 11, { duration: 0.8 });
+      const localInsts = instEnriched.filter(i => i.district === state.district);
+      const localGrad = localInsts.reduce((s, i) => s + i.totalGrad, 0);
+      updateNodeInspector(
+        'District Query',
+        state.district,
+        dRow[5],
+        dRow[6],
+        `${dRow[1]} demand · ${fmt(localGrad)} grads`,
+        `${dRow[2]} High, ${dRow[3]} Medium, ${dRow[4]} Low-Medium demand records. Hosts ${localInsts.length} TVET institution(s).`,
+        state.district
+      );
+    }
+  } else if (!state.district && map && flyTo) {
+    fitJohorBounds();
+  }
+}
+
+function setInstitution(instName, flyTo = true) {
+  state.institution = instName || null;
+  if (state.institution) {
+    const instObj = instEnriched.find(i => i.name === state.institution);
+    if (instObj) {
+      // Automatically synchronize District to the selected institution's district
+      state.district = instObj.district;
+      if (map && flyTo) {
+        map.flyTo([instObj.lat, instObj.lon], 13, { duration: 0.85 });
+      }
+      updateNodeInspector(
+        'TVET Institution',
+        instObj.name,
+        instObj.lat,
+        instObj.lon,
+        fmt(instObj.totalGrad) + ' grads',
+        `${instObj.note}. Offered clusters: ${instObj.offered.join('; ')}.`,
+        instObj.district
+      );
+    }
+  }
+  renderAll();
+}
+
+function setField(fieldName) {
+  state.field = fieldName || null;
+  renderAll();
+}
+
+function setSearch(val) {
+  state.search = val || '';
+  renderAll();
+}
+
+function resetAllQueries() {
+  state.district = null;
+  state.institution = null;
+  state.field = null;
+  state.search = '';
+  renderAll();
+  fitJohorBounds();
+  updateNodeInspector(
+    'Statewide Overview',
+    'Johor TVET Network',
+    1.49270,
+    103.74140,
+    '31,814 grads',
+    'All filters cleared. Viewing 17 TVET institutions and 44 industry demand records across Johor.',
+    'Statewide View'
+  );
+}
+
+function fitJohorBounds() {
+  if (!map) return;
+  if (geoJsonLayer && geoJsonLayer.getBounds().isValid()) {
+    map.fitBounds(geoJsonLayer.getBounds(), { padding: [15, 15] });
+  } else {
+    map.fitBounds([[1.2, 102.3], [2.95, 104.65]]);
+  }
+}
+
+// Wire Query Bar Inputs
+$('districtSelect').onchange = e => setDistrict(e.target.value || null);
+$('instSelect').onchange = e => setInstitution(e.target.value || null);
+$('fieldSelect').onchange = e => setField(e.target.value || null);
+$('instSearch').oninput = e => setSearch(e.target.value);
+$('resetAllBtn').onclick = resetAllQueries;
+
+// Chart Mode Toggles
+$('donut').onclick = () => {
+  state.chartMode = 'doughnut';
+  $('donut').classList.add('active');
+  $('bar').classList.remove('active');
+  renderAll();
+};
+$('bar').onclick = () => {
+  state.chartMode = 'bar';
+  $('bar').classList.add('active');
+  $('donut').classList.remove('active');
+  renderAll();
+};
+
+// Map Controls
+$('insttoggle').onclick = () => {
+  if (map.hasLayer(il)) { map.removeLayer(il); $('insttoggle').classList.remove('active'); }
+  else { il.addTo(map); $('insttoggle').classList.add('active'); }
+};
+$('demandtoggle').onclick = () => {
+  if (map.hasLayer(dl)) { map.removeLayer(dl); $('demandtoggle').classList.remove('active'); }
+  else { dl.addTo(map); $('demandtoggle').classList.add('active'); }
+};
+$('boundarytoggle').onclick = () => {
+  if (map.hasLayer(boundaryLayer)) {
+    map.removeLayer(boundaryLayer);
+    map.removeLayer(boundaryLabels);
+    $('boundarytoggle').classList.remove('active');
+  } else {
+    boundaryLayer.addTo(map);
+    boundaryLabels.addTo(map);
+    $('boundarytoggle').classList.add('active');
+  }
+};
+$('inspect').onclick = () => {
+  state.inspect = !state.inspect;
+  $('inspect').classList.toggle('active', state.inspect);
+  $('inspect').textContent = state.inspect ? 'INSPECT ON' : 'INSPECT';
+};
+$('fit').onclick = fitJohorBounds;
+$('sat').onclick = () => { map.removeLayer(street); imagery.addTo(map); $('sat').classList.add('active'); $('street').classList.remove('active'); };
+$('street').onclick = () => { map.removeLayer(imagery); street.addTo(map); $('street').classList.add('active'); $('sat').classList.remove('active'); };
+
+// Initialize Dashboard
+populateDropdowns();
+initMap();
+renderAll();
+</script>
+</body>
+</html>
