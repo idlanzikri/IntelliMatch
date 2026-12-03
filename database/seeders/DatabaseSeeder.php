@@ -18,7 +18,8 @@ class DatabaseSeeder extends Seeder
             SuperAdminSeeder::class, 
             InstitutionSeeder::class, 
             StudentSeeder::class, 
-            IndustrySeeder::class
+            IndustrySeeder::class,
+            IndustryDemandSeeder::class,
         ]);
     }
 }

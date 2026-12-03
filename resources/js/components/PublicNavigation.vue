@@ -125,8 +125,11 @@ onBeforeUnmount(() => document.removeEventListener("keydown", escape));
                     </div>
                 </div>
 
+                <Link href="/industry-demand" class="hover:text-teal-600">
+                    Industry demand
+                </Link>
                 <a
-                    href="/dashboards/johor_tvet_geospatial_intelligence_dashboard.html"
+                    href="/dashboards/johor_tvet_geospatial_intelligence_dashboard_v2.html"
                     target="_blank"
                     rel="noopener noreferrer"
                     class="hover:text-teal-600"

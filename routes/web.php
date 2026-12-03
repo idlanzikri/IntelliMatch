@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Route;
 Route::inertia('/', 'Welcome')->name('home');
 Route::get('/careers', [DiscoveryController::class, 'careers'])->name('careers.index');
 Route::get('/talent', [DiscoveryController::class, 'talent'])->name('talent.index');
+Route::get('/industry-demand', \App\Http\Controllers\IndustryDemandController::class)->name('industry-demand.index');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', [CareerController::class, 'index'])->name('dashboard');

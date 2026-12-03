@@ -1,0 +1,779 @@
+{
+  "source": "Industry Demand Data_v2.xlsx",
+  "demands": [
+    {
+      "source_id": "1",
+      "sector": "Manufacturing (E&E, Machinery, Automation)",
+      "demand": "High",
+      "location": "Kulai",
+      "cluster": "E&E and precision-engineering factories, industrial parks (Senai, Tebrau, Pasir Gudang)"
+    },
+    {
+      "source_id": "2",
+      "sector": "Manufacturing (E&E, Machinery, Automation)",
+      "demand": "High",
+      "location": "Johor Bahru",
+      "cluster": "E&E and precision-engineering factories, industrial parks (Senai, Tebrau, Pasir Gudang)"
+    },
+    {
+      "source_id": "3",
+      "sector": "Manufacturing (E&E, Machinery, Automation)",
+      "demand": "High",
+      "location": "Pasir Gudang",
+      "cluster": "E&E and precision-engineering factories, industrial parks (Senai, Tebrau, Pasir Gudang)"
+    },
+    {
+      "source_id": "4",
+      "sector": "Manufacturing (E&E, Machinery, Automation)",
+      "demand": "High",
+      "location": "Johor Bahru",
+      "cluster": "E&E and precision-engineering factories, industrial parks (Senai, Tebrau, Pasir Gudang)"
+    },
+    {
+      "source_id": "5",
+      "sector": "Manufacturing (E&E, Machinery, Automation)",
+      "demand": "High",
+      "location": "Kluang",
+      "cluster": "E&E and precision-engineering factories, industrial parks (Senai, Tebrau, Pasir Gudang)"
+    },
+    {
+      "source_id": "6",
+      "sector": "Construction & Infrastructure",
+      "demand": "High",
+      "location": "Iskandar Puteri",
+      "cluster": "Iskandar Malaysia developments, Johor Bahru-Singapore RTS Link, Johor-Singapore SEZ projects"
+    },
+    {
+      "source_id": "7",
+      "sector": "Construction & Infrastructure",
+      "demand": "High",
+      "location": "Johor Bahru",
+      "cluster": "Iskandar Malaysia developments, Johor Bahru-Singapore RTS Link, Johor-Singapore SEZ projects"
+    },
+    {
+      "source_id": "8",
+      "sector": "Construction & Infrastructure",
+      "demand": "High",
+      "location": "Kota Tinggi",
+      "cluster": "Iskandar Malaysia developments, Johor Bahru-Singapore RTS Link, Johor-Singapore SEZ projects"
+    },
+    {
+      "source_id": "9",
+      "sector": "ICT & Digital Economy",
+      "demand": "High",
+      "location": "Iskandar Puteri",
+      "cluster": "Data centre cluster, Medini digital hub, Johor-Singapore SEZ digital focus"
+    },
+    {
+      "source_id": "10",
+      "sector": "ICT & Digital Economy",
+      "demand": "High",
+      "location": "Johor Bahru",
+      "cluster": "Data centre cluster, Medini digital hub, Johor-Singapore SEZ digital focus"
+    },
+    {
+      "source_id": "11",
+      "sector": "ICT & Digital Economy",
+      "demand": "High",
+      "location": "Kulai",
+      "cluster": "Data centre cluster, Medini digital hub, Johor-Singapore SEZ digital focus"
+    },
+    {
+      "source_id": "12",
+      "sector": "Automotive & Mobility (incl. EV)",
+      "demand": "Medium",
+      "location": "Kulai",
+      "cluster": "Automotive component suppliers and vehicle logistics; EV supply chain still emerging"
+    },
+    {
+      "source_id": "13",
+      "sector": "Automotive & Mobility (incl. EV)",
+      "demand": "Medium",
+      "location": "Pasir Gudang",
+      "cluster": "Automotive component suppliers and vehicle logistics; EV supply chain still emerging"
+    },
+    {
+      "source_id": "14",
+      "sector": "Automotive & Mobility (incl. EV)",
+      "demand": "Medium",
+      "location": "Iskandar Puteri",
+      "cluster": "Automotive component suppliers and vehicle logistics; EV supply chain still emerging"
+    },
+    {
+      "source_id": "15",
+      "sector": "Energy, Utilities & Renewables",
+      "demand": "High",
+      "location": "Kota Tinggi",
+      "cluster": "Pengerang Integrated Complex, Tanjung Bin power plant, utilities and solar projects"
+    },
+    {
+      "source_id": "16",
+      "sector": "Energy, Utilities & Renewables",
+      "demand": "High",
+      "location": "Pontian",
+      "cluster": "Pengerang Integrated Complex, Tanjung Bin power plant, utilities and solar projects"
+    },
+    {
+      "source_id": "17",
+      "sector": "Energy, Utilities & Renewables",
+      "demand": "High",
+      "location": "Pasir Gudang",
+      "cluster": "Pengerang Integrated Complex, Tanjung Bin power plant, utilities and solar projects"
+    },
+    {
+      "source_id": "18",
+      "sector": "Transportation, Maritime & Logistics",
+      "demand": "High",
+      "location": "Iskandar Puteri",
+      "cluster": "Port of Tanjung Pelepas, Pasir Gudang Port, Johor-Singapore causeway and second link"
+    },
+    {
+      "source_id": "19",
+      "sector": "Transportation, Maritime & Logistics",
+      "demand": "High",
+      "location": "Pasir Gudang",
+      "cluster": "Port of Tanjung Pelepas, Pasir Gudang Port, Johor-Singapore causeway and second link"
+    },
+    {
+      "source_id": "20",
+      "sector": "Transportation, Maritime & Logistics",
+      "demand": "High",
+      "location": "Johor Bahru",
+      "cluster": "Port of Tanjung Pelepas, Pasir Gudang Port, Johor-Singapore causeway and second link"
+    },
+    {
+      "source_id": "21",
+      "sector": "Transportation, Maritime & Logistics",
+      "demand": "High",
+      "location": "Pasir Gudang",
+      "cluster": "Port of Tanjung Pelepas, Pasir Gudang Port, Johor-Singapore causeway and second link"
+    },
+    {
+      "source_id": "22",
+      "sector": "Chemical, Petrochemical & Lab Science",
+      "demand": "High",
+      "location": "Pasir Gudang",
+      "cluster": "Petrochemical and oleochemical plants, Pengerang Integrated Complex, Pasir Gudang chemical cluster"
+    },
+    {
+      "source_id": "23",
+      "sector": "Chemical, Petrochemical & Lab Science",
+      "demand": "High",
+      "location": "Pasir Gudang",
+      "cluster": "Petrochemical and oleochemical plants, Pengerang Integrated Complex, Pasir Gudang chemical cluster"
+    },
+    {
+      "source_id": "24",
+      "sector": "Chemical, Petrochemical & Lab Science",
+      "demand": "High",
+      "location": "Kota Tinggi",
+      "cluster": "Petrochemical and oleochemical plants, Pengerang Integrated Complex, Pasir Gudang chemical cluster"
+    },
+    {
+      "source_id": "25",
+      "sector": "Healthcare & Allied Health",
+      "demand": "High",
+      "location": "Johor Bahru",
+      "cluster": "KPJ Healthcare (HQ Johor Bahru), private specialist hospitals, Medini healthcare zone"
+    },
+    {
+      "source_id": "26",
+      "sector": "Healthcare & Allied Health",
+      "demand": "High",
+      "location": "Iskandar Puteri",
+      "cluster": "KPJ Healthcare (HQ Johor Bahru), private specialist hospitals, Medini healthcare zone"
+    },
+    {
+      "source_id": "27",
+      "sector": "Healthcare & Allied Health",
+      "demand": "High",
+      "location": "Batu Pahat",
+      "cluster": "KPJ Healthcare (HQ Johor Bahru), private specialist hospitals, Medini healthcare zone"
+    },
+    {
+      "source_id": "28",
+      "sector": "Healthcare & Allied Health",
+      "demand": "High",
+      "location": "Muar",
+      "cluster": "KPJ Healthcare (HQ Johor Bahru), private specialist hospitals, Medini healthcare zone"
+    },
+    {
+      "source_id": "29",
+      "sector": "Business, Finance & Professional Services",
+      "demand": "Medium",
+      "location": "Johor Bahru",
+      "cluster": "Banking branches, shared-services and professional firms, Medini and Johor Bahru CBD"
+    },
+    {
+      "source_id": "30",
+      "sector": "Business, Finance & Professional Services",
+      "demand": "Medium",
+      "location": "Iskandar Puteri",
+      "cluster": "Banking branches, shared-services and professional firms, Medini and Johor Bahru CBD"
+    },
+    {
+      "source_id": "31",
+      "sector": "Wholesale, Retail & Supply Chain",
+      "demand": "High",
+      "location": "Johor Bahru",
+      "cluster": "Shopping malls, cross-border trade with Singapore, port-linked warehousing and distribution"
+    },
+    {
+      "source_id": "32",
+      "sector": "Wholesale, Retail & Supply Chain",
+      "demand": "High",
+      "location": "Johor Bahru",
+      "cluster": "Shopping malls, cross-border trade with Singapore, port-linked warehousing and distribution"
+    },
+    {
+      "source_id": "33",
+      "sector": "Wholesale, Retail & Supply Chain",
+      "demand": "High",
+      "location": "Iskandar Puteri",
+      "cluster": "Shopping malls, cross-border trade with Singapore, port-linked warehousing and distribution"
+    },
+    {
+      "source_id": "34",
+      "sector": "Wholesale, Retail & Supply Chain",
+      "demand": "High",
+      "location": "Pasir Gudang",
+      "cluster": "Shopping malls, cross-border trade with Singapore, port-linked warehousing and distribution"
+    },
+    {
+      "source_id": "35",
+      "sector": "Creative Content & Digital Media",
+      "demand": "Low-Medium",
+      "location": "Iskandar Puteri",
+      "cluster": "Pinewood Iskandar Malaysia Studios, Medini creative zone"
+    },
+    {
+      "source_id": "36",
+      "sector": "Agriculture & Agro-food",
+      "demand": "High",
+      "location": "Segamat",
+      "cluster": "Oil palm estates, FELDA schemes, rubber, aquaculture and agro-processing"
+    },
+    {
+      "source_id": "37",
+      "sector": "Agriculture & Agro-food",
+      "demand": "High",
+      "location": "Kluang",
+      "cluster": "Oil palm estates, FELDA schemes, rubber, aquaculture and agro-processing"
+    },
+    {
+      "source_id": "38",
+      "sector": "Agriculture & Agro-food",
+      "demand": "High",
+      "location": "Mersing",
+      "cluster": "Oil palm estates, FELDA schemes, rubber, aquaculture and agro-processing"
+    },
+    {
+      "source_id": "39",
+      "sector": "Agriculture & Agro-food",
+      "demand": "High",
+      "location": "Kota Tinggi",
+      "cluster": "Oil palm estates, FELDA schemes, rubber, aquaculture and agro-processing"
+    },
+    {
+      "source_id": "40",
+      "sector": "Agriculture & Agro-food",
+      "demand": "High",
+      "location": "Batu Pahat",
+      "cluster": "Oil palm estates, FELDA schemes, rubber, aquaculture and agro-processing"
+    },
+    {
+      "source_id": "41",
+      "sector": "Hospitality, Tourism & Personal Services",
+      "demand": "High",
+      "location": "Johor Bahru",
+      "cluster": "Legoland, Puteri Harbour, Desaru Coast, Forest City, Mersing island gateway"
+    },
+    {
+      "source_id": "42",
+      "sector": "Hospitality, Tourism & Personal Services",
+      "demand": "High",
+      "location": "Iskandar Puteri",
+      "cluster": "Legoland, Puteri Harbour, Desaru Coast, Forest City, Mersing island gateway"
+    },
+    {
+      "source_id": "43",
+      "sector": "Hospitality, Tourism & Personal Services",
+      "demand": "High",
+      "location": "Kota Tinggi",
+      "cluster": "Legoland, Puteri Harbour, Desaru Coast, Forest City, Mersing island gateway"
+    },
+    {
+      "source_id": "44",
+      "sector": "Hospitality, Tourism & Personal Services",
+      "demand": "High",
+      "location": "Mersing",
+      "cluster": "Legoland, Puteri Harbour, Desaru Coast, Forest City, Mersing island gateway"
+    }
+  ],
+  "companies": [
+    {
+      "source_id": "1",
+      "name": "E-CEN Precision Engineering Sdn. Bhd."
+    },
+    {
+      "source_id": "1",
+      "name": "Ably Perfect Sdn. Bhd."
+    },
+    {
+      "source_id": "1",
+      "name": "Celestica (Senai)"
+    },
+    {
+      "source_id": "2",
+      "name": "Emerald Precision Engineering Sdn. Bhd."
+    },
+    {
+      "source_id": "2",
+      "name": "SSW Precision Engineering Sdn. Bhd."
+    },
+    {
+      "source_id": "2",
+      "name": "A-T Precision Engineering Sdn. Bhd."
+    },
+    {
+      "source_id": "3",
+      "name": "Brooks Malaysia"
+    },
+    {
+      "source_id": "3",
+      "name": "Luvata Malaysia Sdn. Bhd."
+    },
+    {
+      "source_id": "3",
+      "name": "5E Resources Sdn. Bhd."
+    },
+    {
+      "source_id": "4",
+      "name": "MMI Precision Assembly (Tampoi)"
+    },
+    {
+      "source_id": "4",
+      "name": "Flextronics Technology (Senai)"
+    },
+    {
+      "source_id": "4",
+      "name": "SP Manufacturing Sdn. Bhd."
+    },
+    {
+      "source_id": "5",
+      "name": "YCL Precision Engineering Sdn. Bhd."
+    },
+    {
+      "source_id": "6",
+      "name": "UEM Sunrise Berhad"
+    },
+    {
+      "source_id": "6",
+      "name": "Sunway City Iskandar Puteri"
+    },
+    {
+      "source_id": "6",
+      "name": "Eco World Development Group"
+    },
+    {
+      "source_id": "7",
+      "name": "MRT Corp"
+    },
+    {
+      "source_id": "7",
+      "name": "Ekovest Berhad"
+    },
+    {
+      "source_id": "7",
+      "name": "Sunway Construction Group"
+    },
+    {
+      "source_id": "8",
+      "name": "Dialog Group Berhad (Pengerang)"
+    },
+    {
+      "source_id": "8",
+      "name": "Menta Construction Sdn. Bhd."
+    },
+    {
+      "source_id": "8",
+      "name": "YPJ Builders Sdn. Bhd."
+    },
+    {
+      "source_id": "9",
+      "name": "Equinix (JH1 & JH2)"
+    },
+    {
+      "source_id": "9",
+      "name": "DayOne Data Centers (NTP)"
+    },
+    {
+      "source_id": "9",
+      "name": "AirTrunk (JHB3 & JHB4)"
+    },
+    {
+      "source_id": "9",
+      "name": "TM Nxera"
+    },
+    {
+      "source_id": "10",
+      "name": "DayOne Data Centers (Kempas)"
+    },
+    {
+      "source_id": "10",
+      "name": "ZDATA Technologies (GP3)"
+    },
+    {
+      "source_id": "10",
+      "name": "Empyrion Digital"
+    },
+    {
+      "source_id": "11",
+      "name": "YTL Data Center Holdings"
+    },
+    {
+      "source_id": "11",
+      "name": "Princeton Digital Group (JH1)"
+    },
+    {
+      "source_id": "11",
+      "name": "Bridge Data Centres (MY06)"
+    },
+    {
+      "source_id": "11",
+      "name": "Global Data Centre (GDC)"
+    },
+    {
+      "source_id": "12",
+      "name": "SHB Malaysia Automotive Appliance Sdn. Bhd."
+    },
+    {
+      "source_id": "12",
+      "name": "Rosti Malaysia"
+    },
+    {
+      "source_id": "13",
+      "name": "Acacia Motor Services Sdn. Bhd. (EEV/EV Assembly)"
+    },
+    {
+      "source_id": "13",
+      "name": "Promac Industries (Johore) Sdn. Bhd."
+    },
+    {
+      "source_id": "14",
+      "name": "HI Mobility Berhad / Handal Indah"
+    },
+    {
+      "source_id": "14",
+      "name": "Equalbase (Industrial Logistics)"
+    },
+    {
+      "source_id": "15",
+      "name": "PETRONAS (Pengerang Integrated Complex)"
+    },
+    {
+      "source_id": "15",
+      "name": "Pengerang Cogen Plant (PCP)"
+    },
+    {
+      "source_id": "16",
+      "name": "Malakoff Corporation Berhad (Tanjung Bin Power Plant & Tanjung Bin Energy)"
+    },
+    {
+      "source_id": "17",
+      "name": "YTL Power Generation Sdn. Bhd."
+    },
+    {
+      "source_id": "17",
+      "name": "Southern Power Generation (Track 4A)"
+    },
+    {
+      "source_id": "17",
+      "name": "TNB Pasir Gudang Energy"
+    },
+    {
+      "source_id": "18",
+      "name": "Port of Tanjung Pelepas (PTP)"
+    },
+    {
+      "source_id": "18",
+      "name": "MMC Corporation Berhad"
+    },
+    {
+      "source_id": "19",
+      "name": "Johor Port Berhad (Pasir Gudang Port)"
+    },
+    {
+      "source_id": "19",
+      "name": "Dialog Terminals Langsat"
+    },
+    {
+      "source_id": "20",
+      "name": "Prasarana Malaysia Berhad (RTS Link)"
+    },
+    {
+      "source_id": "20",
+      "name": "Handal Indah Sdn. Bhd. (Causeway Link)"
+    },
+    {
+      "source_id": "20",
+      "name": "KTMB"
+    },
+    {
+      "source_id": "21",
+      "name": "Johor Port Berhad"
+    },
+    {
+      "source_id": "21",
+      "name": "Puma Energy (Malaysia) Sdn. Bhd. (Terminal)"
+    },
+    {
+      "source_id": "22",
+      "name": "LOTTE Chemical Titan (M) Sdn. Bhd."
+    },
+    {
+      "source_id": "22",
+      "name": "IOI Pan-Century Oleochemicals Sdn. Bhd."
+    },
+    {
+      "source_id": "22",
+      "name": "Synthomer"
+    },
+    {
+      "source_id": "23",
+      "name": "Eternal Materials (Malaysia) Sdn. Bhd."
+    },
+    {
+      "source_id": "23",
+      "name": "Lion Eco Chemical Sdn. Bhd."
+    },
+    {
+      "source_id": "23",
+      "name": "EG Refinery Sdn. Bhd."
+    },
+    {
+      "source_id": "24",
+      "name": "PETRONAS Chemicals Group / PRefChem (Pengerang)"
+    },
+    {
+      "source_id": "24",
+      "name": "Dialog Group Berhad"
+    },
+    {
+      "source_id": "25",
+      "name": "KPJ Johor Specialist Hospital"
+    },
+    {
+      "source_id": "25",
+      "name": "KPJ Puteri Specialist Hospital"
+    },
+    {
+      "source_id": "25",
+      "name": "Columbia Asia Hospital Tebrau"
+    },
+    {
+      "source_id": "26",
+      "name": "Gleneagles Hospital Johor"
+    },
+    {
+      "source_id": "26",
+      "name": "Columbia Asia Hospital Iskandar Puteri"
+    },
+    {
+      "source_id": "27",
+      "name": "Pantai Hospital Batu Pahat"
+    },
+    {
+      "source_id": "27",
+      "name": "Putra Specialist Hospital Batu Pahat"
+    },
+    {
+      "source_id": "28",
+      "name": "KPJ Bandar Maharani Specialist Hospital"
+    },
+    {
+      "source_id": "29",
+      "name": "Maybank"
+    },
+    {
+      "source_id": "29",
+      "name": "CIMB Bank"
+    },
+    {
+      "source_id": "29",
+      "name": "Public Bank"
+    },
+    {
+      "source_id": "29",
+      "name": "INFINITY8 @ JB Sentral & Mid Valley Southkey"
+    },
+    {
+      "source_id": "30",
+      "name": "CIMB Leadership Academy"
+    },
+    {
+      "source_id": "30",
+      "name": "Invest Malaysia Johor Facilitation Centre (IMFC-J)"
+    },
+    {
+      "source_id": "30",
+      "name": "INFINITY8 Medini"
+    },
+    {
+      "source_id": "31",
+      "name": "The Mall"
+    },
+    {
+      "source_id": "31",
+      "name": "Mid Valley Southkey (IGB)"
+    },
+    {
+      "source_id": "31",
+      "name": "Paradigm Mall Johor Bahru (WCT)"
+    },
+    {
+      "source_id": "32",
+      "name": "Johor Bahru City Square"
+    },
+    {
+      "source_id": "32",
+      "name": "AEON Mall Bukit Indah"
+    },
+    {
+      "source_id": "32",
+      "name": "Beletime Danga Bay"
+    },
+    {
+      "source_id": "33",
+      "name": "Sunway Big Box Retail Park"
+    },
+    {
+      "source_id": "33",
+      "name": "Mall of Medini"
+    },
+    {
+      "source_id": "33",
+      "name": "Eco Galleria"
+    },
+    {
+      "source_id": "34",
+      "name": "Johor Port Free Zone Warehousing"
+    },
+    {
+      "source_id": "34",
+      "name": "GCB Cocoa Malaysia Sdn. Bhd."
+    },
+    {
+      "source_id": "34",
+      "name": "Wawasan Agrolipids Sdn. Bhd."
+    },
+    {
+      "source_id": "35",
+      "name": "Iskandar Malaysia Studios Sdn. Bhd. (IMS)"
+    },
+    {
+      "source_id": "35",
+      "name": "OMG Studios Sdn. Bhd."
+    },
+    {
+      "source_id": "35",
+      "name": "Unique Visual Production"
+    },
+    {
+      "source_id": "36",
+      "name": "FGV Holdings Berhad (FELDA)"
+    },
+    {
+      "source_id": "36",
+      "name": "Jernih Kemboja Sdn. Bhd. (Segamat)"
+    },
+    {
+      "source_id": "37",
+      "name": "Kluang Oil Palm Processing Sdn. Bhd."
+    },
+    {
+      "source_id": "37",
+      "name": "UK Farm Agro Resort"
+    },
+    {
+      "source_id": "37",
+      "name": "Kulim (Malaysia) Berhad"
+    },
+    {
+      "source_id": "38",
+      "name": "FGV Holdings Berhad"
+    },
+    {
+      "source_id": "38",
+      "name": "FELDA Estates Mersing"
+    },
+    {
+      "source_id": "39",
+      "name": "Ladang Tai Tak (Kota Tinggi) Sdn. Bhd."
+    },
+    {
+      "source_id": "39",
+      "name": "Kulim (Malaysia) Berhad"
+    },
+    {
+      "source_id": "40",
+      "name": "Hok Huat Group Sdn. Bhd."
+    },
+    {
+      "source_id": "40",
+      "name": "IOI Group (Palm Oil Mills)"
+    },
+    {
+      "source_id": "41",
+      "name": "KSL Resort Johor Bahru"
+    },
+    {
+      "source_id": "41",
+      "name": "St. Giles Southkey"
+    },
+    {
+      "source_id": "41",
+      "name": "Holiday Inn Johor Bahru City Centre"
+    },
+    {
+      "source_id": "41",
+      "name": "Pulai Springs Resort"
+    },
+    {
+      "source_id": "42",
+      "name": "LEGOLAND Malaysia Resort"
+    },
+    {
+      "source_id": "42",
+      "name": "Forest City Marina Hotel"
+    },
+    {
+      "source_id": "42",
+      "name": "Somerset Medini Iskandar Puteri"
+    },
+    {
+      "source_id": "43",
+      "name": "The Westin Desaru Coast Resort"
+    },
+    {
+      "source_id": "43",
+      "name": "Anantara Desaru Coast Resort & Villas"
+    },
+    {
+      "source_id": "43",
+      "name": "Hard Rock Hotel Desaru Coast"
+    },
+    {
+      "source_id": "44",
+      "name": "Rawa Island Resort"
+    },
+    {
+      "source_id": "44",
+      "name": "Batu Batu Resort"
+    },
+    {
+      "source_id": "44",
+      "name": "Alang's Rawa Resort"
+    }
+  ]
+}
